@@ -2,7 +2,7 @@
     <!-- Nhắc ghi bữa: khôi phục lịch thông báo sau khi khởi động lại máy -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
-        android:label="nutritrack_ai"
+        android:label="NutriTrack AI"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
