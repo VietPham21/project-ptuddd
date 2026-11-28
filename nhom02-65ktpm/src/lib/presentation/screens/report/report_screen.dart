@@ -6,6 +6,7 @@ import '../../../core/di/injection_container.dart';
 import '../../../core/strings/report_strings.dart';
 import '../../widgets/disclaimer_note.dart';
 import '../../utils/formatters.dart';
+import '../challenge/challenge_section.dart';
 import 'weekly_comparison_chart.dart';
 
 /// Báo cáo tuần: số liệu thô, biểu đồ so sánh tuần trước, nhận xét tích cực.
@@ -147,6 +148,9 @@ class _ReportBody extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 16),
+        // Thử thách tuần + lịch sử + streak (Issue #10)
+        const ChallengeSection(showHistory: true),
         const SizedBox(height: 16),
         const DisclaimerNote(full: true),
       ],

@@ -8,27 +8,33 @@ import '../../application/analyze_food_text.dart';
 import '../../application/analyze_meal_photo.dart';
 import '../../application/analyze_menu_photo.dart';
 import '../../application/build_weekly_report.dart';
+import '../../application/challenge_service.dart';
 import '../../application/confirm_and_save_meal.dart';
 import '../../application/meal_events.dart';
 import '../../application/meal_queries.dart';
 import '../../application/meal_trash_actions.dart';
 import '../../application/relog_meal.dart';
 import '../../application/reminder_scheduler.dart';
+import '../../application/reschedule_reminders.dart';
 import '../../application/session_service.dart';
 import '../../application/tip_resolver.dart';
 import '../../application/tips_cache.dart';
+import '../../application/update_challenge_progress.dart';
 import '../../data/ai/ai_analysis_service.dart';
 import '../../data/ai/gemini_client.dart';
 import '../../data/ai/image_preparer.dart';
 import '../../data/ai/menu_analysis_service.dart';
 import '../../data/ai/rate_limiter.dart';
 import '../../data/auth/firebase_auth_repository.dart';
+import '../../data/firestore/firestore_challenge_repository.dart';
 import '../../data/firestore/firestore_favorite_repository.dart';
 import '../../data/firestore/firestore_meal_repository.dart';
 import '../../data/firestore/firestore_paths.dart';
 import '../../data/firestore/firestore_tip_repository.dart';
 import '../../data/firestore/firestore_user_profile_repository.dart';
+import '../../data/notifications/notification_service.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/repositories/challenge_repository.dart';
 import '../../domain/repositories/favorite_repository.dart';
 import '../../domain/repositories/meal_repository.dart';
 import '../../domain/repositories/tip_repository.dart';
@@ -60,6 +66,8 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<TipRepository>(() => FirestoreTipRepository(sl()));
   sl.registerLazySingleton<MealRepository>(() => FirestoreMealRepository(sl()));
   sl.registerLazySingleton<FavoriteRepository>(() => FirestoreFavoriteRepository(sl()));
+  sl.registerLazySingleton<ChallengeRepository>(() => FirestoreChallengeRepository(sl()));
+  sl.registerLazySingleton<NotificationService>(() => NotificationService());
   sl.registerLazySingleton<RateLimiter>(
     () => RateLimiter(maxCalls: AppConfig.maxAiCallsPerMinute),
   );
@@ -82,13 +90,19 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<AnalyzeFoodText>(() => AnalyzeFoodText(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton<AnalyzeMenuPhoto>(() => AnalyzeMenuPhoto(sl(), sl(), sl()));
   sl.registerLazySingleton<BuildWeeklyReport>(() => BuildWeeklyReport(sl(), sl()));
+  sl.registerLazySingleton<ChallengeService>(() => ChallengeService(sl(), sl(), sl(), sl()));
+  sl.registerLazySingleton<UpdateChallengeProgress>(
+    () => UpdateChallengeProgress(sl(), sl(), sl()),
+  );
 
   // -------------------------------------------------------------
   // 4. State / Services dùng chung (ChangeNotifier)
   // -------------------------------------------------------------
-  // Bản rỗng; Issue #10 thay bằng lịch nhắc thật (flutter_local_notifications).
-  sl.registerLazySingleton<ReminderScheduler>(() => NoopReminderScheduler());
+  // Lịch nhắc thật bằng flutter_local_notifications (Issue #10).
+  sl.registerLazySingleton<ReminderScheduler>(() => RescheduleReminders(sl()));
   sl.registerLazySingleton<SessionService>(() => SessionService(sl(), sl(), sl()));
   // Thư viện gợi ý: tạo ngay để tự tải tips khi người dùng đăng nhập.
   sl.registerSingleton<TipsCache>(TipsCache(sl(), sl()));
+  // Tính lại tiến độ thử thách mỗi khi nhật ký thay đổi (lưu/xóa/khôi phục).
+  sl<UpdateChallengeProgress>().listenTo(sl<MealEvents>());
 }
