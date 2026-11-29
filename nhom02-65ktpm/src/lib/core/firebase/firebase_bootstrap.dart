@@ -12,6 +12,12 @@ import '../../firebase_options.dart';
 class FirebaseBootstrap {
   FirebaseBootstrap._();
 
+  /// Chỉ dùng khi demo bằng APK release KHÔNG cài từ Google Play
+  /// (Play Integrity không xác thực được app cài ngoài Play):
+  ///   flutter build apk --release --dart-define=APP_CHECK_DEBUG=true
+  /// rồi thêm debug token của máy demo vào Firebase Console. Xem docs/release_build.md.
+  static const bool _forceDebugAppCheck = bool.fromEnvironment('APP_CHECK_DEBUG');
+
   static Future<void> initialize() async {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
@@ -19,11 +25,12 @@ class FirebaseBootstrap {
     // - Bản debug: Debug provider. Token debug in ra logcat, cần thêm vào
     //   Firebase Console > App Check > Apps > Manage debug tokens.
     // - Bản release: Play Integrity (Android) / App Attest (iOS).
+    final usePlayIntegrity = kReleaseMode && !_forceDebugAppCheck;
     await FirebaseAppCheck.instance.activate(
-      providerAndroid: kReleaseMode
+      providerAndroid: usePlayIntegrity
           ? const AndroidPlayIntegrityProvider()
           : const AndroidDebugProvider(),
-      providerApple: kReleaseMode
+      providerApple: usePlayIntegrity
           ? const AppleAppAttestProvider()
           : const AppleDebugProvider(),
     );
