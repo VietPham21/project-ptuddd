@@ -7,17 +7,28 @@ class AppConfig {
 
   /// Tên model Gemini dùng cho Firebase AI Logic (Gemini Developer API).
   ///
-  /// Chỉ khai báo ở MỘT chỗ duy nhất. `gemini-3.8-flash` là model Flash ổn định,
-  /// không cần bật billing (chạy được trên gói Spark) theo trang
-  /// https://firebase.google.com/docs/ai-logic/models (11/2026).
-  /// Nếu model này bị ngừng, đổi sang `gemini-3.5-flash-lite`.
-  static const String geminiModel = 'gemini-3.8-flash';
+  /// Chỉ khai báo ở MỘT chỗ duy nhất. Dùng `gemini-3.5-flash-lite`: nhanh, không cần
+  /// bật billing (chạy được trên gói Spark), xem
+  /// https://firebase.google.com/docs/ai-logic/models.
+  /// Khi thử trên máy thật (11/2026), `gemini-3.8-flash` không trả lời (treo đến
+  /// hết timeout) với dự án của nhóm, còn `gemini-3.5-flash-lite` trả kết quả bình thường.
+  /// Có thể đổi model lúc build mà không sửa code:
+  /// `--dart-define=GEMINI_MODEL=<tên model>`
+  static const String geminiModel =
+      String.fromEnvironment('GEMINI_MODEL', defaultValue: 'gemini-3.5-flash-lite');
 
   /// Số lần gọi AI tối đa trong 1 phút (giới hạn phía client).
   static const int maxAiCallsPerMinute = 6;
 
-  /// Thời gian chờ tối đa cho một lần gọi AI.
-  static const Duration aiTimeout = Duration(seconds: 30);
+  /// Thời gian chờ tối đa cho một lần gọi AI (gửi kèm ảnh, mạng 4G chậm).
+  static const Duration aiTimeout = Duration(seconds: 45);
+
+  /// Số token tối đa model được sinh cho một lần trả lời (kể cả phần "suy nghĩ").
+  /// JSON cho tối đa 5 món chỉ cần vài trăm token; giới hạn này chặn trả lời lặp vô tận.
+  static const int aiMaxOutputTokens = 4096;
+
+  /// Thời gian chờ tối đa để lấy token App Check trước khi gọi AI.
+  static const Duration appCheckTimeout = Duration(seconds: 10);
 
   /// Số món tối đa AI được trả về trong một ảnh.
   static const int maxItemsPerScan = 5;

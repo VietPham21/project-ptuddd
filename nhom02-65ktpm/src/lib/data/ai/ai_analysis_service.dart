@@ -55,7 +55,7 @@ class AiAnalysisService {
   }) async {
     final raw = await _client.generateJson(
       systemInstruction: PromptBuilder.systemInstruction(goal: goal, allowedTips: allowedTips),
-      schema: AiSchemas.mealAnalysis(allowedTips.map((t) => t.code).toList()),
+      schema: AiSchemas.mealAnalysis(),
       parts: parts,
     );
     switch (raw) {

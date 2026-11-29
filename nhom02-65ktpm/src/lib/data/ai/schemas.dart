@@ -5,36 +5,33 @@ import '../../domain/enums.dart';
 
 /// JSON schema (structured output) cho Gemini.
 ///
-/// Các trường mức độ, loại món, độ tin cậy và mã gợi ý đều là ENUM, nên
-/// Gemini chỉ có thể trả về giá trị nằm trong danh sách cho phép.
-/// Danh sách mã gợi ý [tipCodes] được truyền vào ĐỘNG từ thư viện tips.
+/// Mức độ, loại món và độ tin cậy là ENUM ngắn, nên Gemini chỉ trả về giá trị
+/// nằm trong danh sách cho phép.
+///
+/// Mã gợi ý KHÔNG đặt thành enum và các mảng KHÔNG đặt giới hạn số phần tử:
+/// Gemini từ chối schema có quá nhiều tổ hợp ("too many states for serving")
+/// khi enum dài nằm lồng trong mảng có giới hạn. Thay vào đó:
+/// - Danh sách mã được phép nằm trong system instruction (PromptBuilder).
+/// - Parser cắt số món / số mã theo AppConfig.
+/// - TipSelector.resolve bỏ mã không có trong thư viện (phòng AI "bịa" mã).
 class AiSchemas {
   AiSchemas._();
 
   static Schema _level(String description) =>
       Schema.enumString(enumValues: Level.wireValues, description: description);
 
-  /// Mảng mã gợi ý. Nếu thư viện rỗng (chưa nạp tips) thì dùng string thường;
-  /// app sẽ lọc bỏ mã lạ sau khi nhận kết quả.
-  static Schema _tipCodes(List<String> tipCodes, {int? minItems, required int maxItems}) {
-    return Schema.array(
-      items: tipCodes.isEmpty
-          ? Schema.string()
-          : Schema.enumString(enumValues: tipCodes),
-      minItems: minItems,
-      maxItems: maxItems,
-    );
-  }
+  static Schema _tipCodes(String description) =>
+      Schema.array(items: Schema.string(), description: description);
 
   /// Schema cho quét món (ảnh) và nhập tên món (văn bản).
   ///
   /// ```
   /// { recognized: bool,
-  ///   items: [0..5] { name, category, sugar_level, fat_level, carb_level,
-  ///                   veg_level, protein_level, energy_level,
-  ///                   tip_codes[0..3], short_note, confidence } }
+  ///   items: [] { name, category, sugar_level, fat_level, carb_level,
+  ///               veg_level, protein_level, energy_level,
+  ///               tip_codes[], short_note, confidence } }
   /// ```
-  static Schema mealAnalysis(List<String> tipCodes) {
+  static Schema mealAnalysis() {
     final item = Schema.object(
       properties: {
         'name': Schema.string(description: 'Tên món bằng tiếng Việt'),
@@ -45,7 +42,9 @@ class AiSchemas {
         'veg_level': _level('Lượng rau'),
         'protein_level': _level('Lượng đạm'),
         'energy_level': _level('Mức năng lượng tổng thể'),
-        'tip_codes': _tipCodes(tipCodes, maxItems: AppConfig.maxTipsPerItem),
+        'tip_codes': _tipCodes(
+          'Tối đa ${AppConfig.maxTipsPerItem} mã, chỉ lấy trong danh sách gợi ý được phép',
+        ),
         'short_note': Schema.string(
           description: 'Mô tả ngắn thành phần nhìn thấy, tối đa '
               '${AppConfig.shortNoteMaxLength} ký tự, không khuyên',
@@ -70,7 +69,10 @@ class AiSchemas {
     return Schema.object(
       properties: {
         'recognized': Schema.boolean(description: 'Ảnh/tên có phải đồ ăn, đồ uống không'),
-        'items': Schema.array(items: item, maxItems: AppConfig.maxItemsPerScan),
+        'items': Schema.array(
+          items: item,
+          description: 'Tối đa ${AppConfig.maxItemsPerScan} món',
+        ),
       },
       propertyOrdering: ['recognized', 'items'],
     );
@@ -80,16 +82,16 @@ class AiSchemas {
   ///
   /// ```
   /// { is_menu: bool,
-  ///   recommendations: [0..3] { menu_item_name, how_to_order, reason_tip_codes[1..2] } }
+  ///   recommendations: [] { menu_item_name, how_to_order, reason_tip_codes[] } }
   /// ```
-  static Schema menuAnalysis(List<String> tipCodes) {
+  static Schema menuAnalysis() {
     final recommendation = Schema.object(
       properties: {
         'menu_item_name': Schema.string(description: 'Đúng tên món trên thực đơn'),
         'how_to_order': Schema.string(
           description: 'Cách gọi món ngắn gọn, tối đa ${AppConfig.howToOrderMaxLength} ký tự',
         ),
-        'reason_tip_codes': _tipCodes(tipCodes, minItems: 1, maxItems: 2),
+        'reason_tip_codes': _tipCodes('1–2 mã, chỉ lấy trong danh sách gợi ý được phép'),
       },
       propertyOrdering: ['menu_item_name', 'how_to_order', 'reason_tip_codes'],
     );
@@ -97,7 +99,7 @@ class AiSchemas {
     return Schema.object(
       properties: {
         'is_menu': Schema.boolean(description: 'Ảnh có phải thực đơn không'),
-        'recommendations': Schema.array(items: recommendation, maxItems: 3),
+        'recommendations': Schema.array(items: recommendation, description: 'Tối đa 3 món'),
       },
       propertyOrdering: ['is_menu', 'recommendations'],
     );

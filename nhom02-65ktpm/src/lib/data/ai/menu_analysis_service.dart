@@ -23,7 +23,7 @@ class MenuAnalysisService {
   }) async {
     final raw = await _client.generateJson(
       systemInstruction: PromptBuilder.systemInstruction(goal: goal, allowedTips: allowedTips),
-      schema: AiSchemas.menuAnalysis(allowedTips.map((t) => t.code).toList()),
+      schema: AiSchemas.menuAnalysis(),
       parts: [
         TextPart(PromptBuilder.menuPhotoPrompt()),
         InlineDataPart('image/jpeg', jpeg),
