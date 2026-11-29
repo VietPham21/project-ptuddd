@@ -37,7 +37,8 @@ Package Android của app: `com.nhom02.nutritrack.nutritrack_ai`.
 4. *Project settings → Your apps → Android app → Add fingerprint*: dán SHA-1 và SHA-256.
    Mỗi thành viên dùng máy riêng thì **mỗi máy có keystore debug khác nhau** → thêm SHA của từng máy.
 5. Tải lại `google-services.json` (hoặc chạy lại `flutterfire configure`).
-6. Khi build bản release, thêm SHA của keystore release.
+6. APK demo không có keystore riêng sẽ ký bằng khóa debug của máy build, tức SHA đã thêm ở bước 4.
+   Chỉ khi nhóm tạo keystore release (tùy chọn, xem `release_build.md`) mới cần thêm SHA của keystore đó.
 
 ## 4. Cloud Firestore + Security Rules + Index
 
@@ -56,9 +57,10 @@ Package Android của app: `com.nhom02.nutritrack.nutritrack_ai`.
 ## 5. Firebase AI Logic (Gemini Developer API) + App Check
 
 1. *Build → AI Logic → Get started* → chọn **Gemini Developer API** (không chọn Vertex AI – cần gói Blaze).
-2. *Build → App Check → Apps* → chọn app Android → đăng ký **Play Integrity** (dùng cho bản release).
-3. **Debug token cho bản debug** (mỗi máy/emulator một token):
-   - Chạy `flutter run` (bản debug) trên máy thật.
+2. App Check: nhóm không phát hành qua Google Play nên **không cần đăng ký Play Integrity**.
+   Mọi bản build đều dùng Debug provider, chỉ cần thêm debug token.
+3. **Debug token khi code** (mỗi máy/máy ảo một token; cài lại app hoặc xóa dữ liệu app sẽ sinh token mới):
+   - Chạy `flutter run` trên điện thoại hoặc máy ảo.
    - Mở logcat, tìm dòng có chữ `DebugAppCheckProvider`, ví dụ:
      `Enter this debug secret into the allow list in the Firebase Console for your project: 1234abcd-...`
 
@@ -67,6 +69,7 @@ Package Android của app: `com.nhom02.nutritrack.nutritrack_ai`.
      ```
 
    - *App Check → Apps → (app Android) → ⋮ → Manage debug tokens → Add debug token* → dán token.
+   - APK demo dùng một token cố định cho mọi máy: xem mục 1 của `release_build.md`.
 4. Sau khi đã thử AI chạy được, bật **Enforce** cho Firebase AI Logic trong App Check.
 5. Tên model nằm ở `lib/core/constants/app_config.dart` (`AppConfig.geminiModel`).
    Nếu model bị ngừng, đổi sang model Flash khác có trong

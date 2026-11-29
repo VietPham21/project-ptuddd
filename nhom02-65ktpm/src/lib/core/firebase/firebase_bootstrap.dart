@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../firebase_options.dart';
 
@@ -12,27 +11,34 @@ import '../../firebase_options.dart';
 class FirebaseBootstrap {
   FirebaseBootstrap._();
 
-  /// Chỉ dùng khi demo bằng APK release KHÔNG cài từ Google Play
-  /// (Play Integrity không xác thực được app cài ngoài Play):
-  ///   flutter build apk --release --dart-define=APP_CHECK_DEBUG=true
-  /// rồi thêm debug token của máy demo vào Firebase Console. Xem docs/release_build.md.
-  static const bool _forceDebugAppCheck = bool.fromEnvironment('APP_CHECK_DEBUG');
+  /// Nhóm cài APK trực tiếp lên máy demo/máy ảo (không phát hành qua Google Play),
+  /// nên mọi bản build (debug lẫn release) đều dùng Debug provider.
+  /// Play Integrity chỉ xác thực được app cài từ Google Play; nếu sau này phát hành
+  /// qua Play thì build với: --dart-define=USE_PLAY_INTEGRITY=true
+  static const bool _usePlayIntegrity = bool.fromEnvironment('USE_PLAY_INTEGRITY');
+
+  /// Debug token cố định (tùy chọn), truyền lúc build:
+  /// `flutter build apk --release --dart-define=APP_CHECK_DEBUG_TOKEN=<uuid>`
+  /// Đăng ký token này một lần trong Firebase Console là mọi máy demo/máy ảo cài APK
+  /// đều dùng được, cài lại app cũng không đổi. Để trống thì mỗi lần cài app sinh
+  /// token mới (in trong logcat). KHÔNG ghi token vào code hay commit lên Git.
+  /// Xem docs/release_build.md.
+  static const String _debugToken = String.fromEnvironment('APP_CHECK_DEBUG_TOKEN');
 
   static Future<void> initialize() async {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
     // App Check chứng minh request đến từ app thật, chống lạm dụng quota Gemini.
-    // - Bản debug: Debug provider. Token debug in ra logcat, cần thêm vào
-    //   Firebase Console > App Check > Apps > Manage debug tokens.
-    // - Bản release: Play Integrity (Android) / App Attest (iOS).
-    final usePlayIntegrity = kReleaseMode && !_forceDebugAppCheck;
+    // Token debug phải được thêm vào
+    // Firebase Console > App Check > Apps > Manage debug tokens.
+    final debugToken = _debugToken.isEmpty ? null : _debugToken;
     await FirebaseAppCheck.instance.activate(
-      providerAndroid: usePlayIntegrity
+      providerAndroid: _usePlayIntegrity
           ? const AndroidPlayIntegrityProvider()
-          : const AndroidDebugProvider(),
-      providerApple: usePlayIntegrity
+          : AndroidDebugProvider(debugToken: debugToken),
+      providerApple: _usePlayIntegrity
           ? const AppleAppAttestProvider()
-          : const AppleDebugProvider(),
+          : AppleDebugProvider(debugToken: debugToken),
     );
 
     // Bật cache offline: xem nhật ký và thêm món khi mất mạng,
