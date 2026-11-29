@@ -184,18 +184,20 @@ class _ProposalCardState extends State<_ProposalCard> {
               ChallengeStrings.title(type, _target),
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            // Nút "đổi mục tiêu" ở dòng riêng: chung một hàng với 2 nút kia
+            // sẽ bị tràn trên màn hình hẹp.
+            TextButton.icon(
+              onPressed: () async {
+                final target = await showTargetDialog(context, type, _target);
+                if (target != null) setState(() => _target = target);
+              },
+              icon: const Icon(Icons.tune, size: 18),
+              label: const Text(ChallengeStrings.editTarget),
+            ),
             Row(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                TextButton.icon(
-                  onPressed: () async {
-                    final target = await showTargetDialog(context, type, _target);
-                    if (target != null) setState(() => _target = target);
-                  },
-                  icon: const Icon(Icons.tune, size: 18),
-                  label: const Text(ChallengeStrings.editTarget),
-                ),
-                const Spacer(),
                 TextButton(onPressed: widget.onSkip, child: const Text(ChallengeStrings.skip)),
                 const SizedBox(width: 4),
                 FilledButton(

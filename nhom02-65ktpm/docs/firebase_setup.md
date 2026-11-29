@@ -71,9 +71,11 @@ Package Android của app: `com.nhom02.nutritrack.nutritrack_ai`.
    - *App Check → Apps → (app Android) → ⋮ → Manage debug tokens → Add debug token* → dán token.
    - APK demo dùng một token cố định cho mọi máy: xem mục 1 của `release_build.md`.
 4. Sau khi đã thử AI chạy được, bật **Enforce** cho Firebase AI Logic trong App Check.
-5. Tên model nằm ở `lib/core/constants/app_config.dart` (`AppConfig.geminiModel`).
-   Nếu model bị ngừng, đổi sang model Flash khác có trong
-   <https://firebase.google.com/docs/ai-logic/models> (cột "billing not required").
+5. Tên model nằm ở `lib/core/constants/app_config.dart` (`AppConfig.geminiModel`),
+   mặc định `gemini-3.5-flash-lite`. Khi thử trên máy thật, `gemini-3.8-flash` không trả lời
+   (treo đến hết thời gian chờ) với dự án của nhóm nên không dùng.
+   Đổi model lúc build mà không sửa code: `--dart-define=GEMINI_MODEL=<tên model>`.
+   Chỉ chọn model có trong <https://firebase.google.com/docs/ai-logic/models> (cột "billing not required").
 
 ## 6. Nạp thư viện gợi ý (tips)
 
