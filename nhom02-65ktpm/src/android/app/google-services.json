@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "275086045554-vtql2qo6cqvpivrk41urbmqskcdoakps.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nhom02.nutritrack.nutritrack_ai",
+            "certificate_hash": "1f66b5dd1314cbc57493a041f4280a2e25fbf349"
+          }
+        },
+        {
           "client_id": "275086045554-uku24smvqpnq1bcpe0rf90klla2n6v8l.apps.googleusercontent.com",
           "client_type": 3
         }
