@@ -15,7 +15,9 @@
  * Service account đọc qua GOOGLE_APPLICATION_CREDENTIALS (không commit file này).
  */
 const path = require('path');
-const admin = require('firebase-admin');
+const { initializeApp, applicationDefault } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+const { getFirestore, Timestamp, FieldValue } = require('firebase-admin/firestore');
 
 const args = process.argv.slice(2);
 const email = (args[args.indexOf('--email') + 1] || '').trim();
@@ -35,9 +37,8 @@ if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
   process.exit(1);
 }
 
-admin.initializeApp({ credential: admin.credential.applicationDefault() });
-const db = admin.firestore();
-const { Timestamp, FieldValue } = admin.firestore;
+initializeApp({ credential: applicationDefault() });
+const db = getFirestore();
 
 // ---------------------------------------------------------------------------
 // Giờ Việt Nam (UTC+7, không có giờ mùa hè)
@@ -159,7 +160,7 @@ function countSugary(plan) {
 }
 
 async function main() {
-  const user = await admin.auth().getUserByEmail(email);
+  const user = await getAuth().getUserByEmail(email);
   const uid = user.uid;
   const userRef = db.collection('users').doc(uid);
   console.log(`Tài khoản demo: ${email} (uid ${uid})`);

@@ -70,10 +70,11 @@ async function main() {
     process.exit(1);
   }
 
-  const admin = require('firebase-admin');
-  admin.initializeApp({ credential: admin.credential.applicationDefault() });
-  const db = admin.firestore();
-  const now = admin.firestore.FieldValue.serverTimestamp();
+  const { initializeApp, applicationDefault } = require('firebase-admin/app');
+  const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+  initializeApp({ credential: applicationDefault() });
+  const db = getFirestore();
+  const now = FieldValue.serverTimestamp();
 
   const batch = db.batch();
   for (const tip of tips) {
