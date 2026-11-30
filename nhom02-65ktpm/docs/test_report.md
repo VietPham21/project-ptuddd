@@ -2,25 +2,28 @@
 
 ## 1. Kiểm thử tự động
 
-Chạy trong thư mục `nhom02-65ktpm/src`:
+Chạy trong thư mục `nhom02-65ktpm/src` (cập nhật ngày 30/11/2026):
 
 ```bash
-flutter analyze
-flutter test
+flutter analyze   # No issues found!
+flutter test      # 90/90 All tests passed!
 ```
 
 | Nhóm test | File | Nội dung chính | Kết quả |
-| --- | --- | --- | --- |
-| Lịch tuần VN | `test/domain/vn_calendar_test.dart` | 00:30 thứ Hai giờ VN thuộc tuần mới | |
-| Thống kê tuần | `test/domain/weekly_stats_test.dart` | Định nghĩa đếm 7.1, bỏ meal xóa mềm, ranh giới tuần | |
-| Đủ dữ liệu | `test/domain/data_sufficiency_test.dart` | 3 ngày → chưa đủ, 4 ngày → đủ | |
-| Phản hồi tuần | `test/domain/feedback_rules_test.dart` | Tăng / giảm / không đủ dữ liệu / tối đa 3 câu | |
-| Thử thách | `test/domain/challenge_rules_test.dart` | Đề xuất target, completed/failed (max & min), streak | |
-| Chọn gợi ý | `test/domain/tip_selector_test.dart` | Lọc theo mục tiêu + applies_to, tối đa 3, bỏ mã lạ | |
-| Bữa mặc định | `test/domain/meal_type_rules_test.dart` | Khung giờ sáng/trưa/tối/phụ | |
-| Parser AI | `test/data/meal_response_parser_test.dart` | JSON hợp lệ, thiếu trường, mã lạ, recognized=false, không phải JSON | |
-| Parser thực đơn | `test/data/menu_response_parser_test.dart` | Cắt how_to_order > 80 ký tự | |
-| Chặn lỗi AI | `test/data/ai_guards_test.dart` | Giới hạn 6 lần/phút, phân loại lỗi 403/429/mạng | |
+| --- | --- | --- | :---: |
+| Lịch tuần VN | `test/domain/vn_calendar_test.dart` | 00:30 thứ Hai giờ VN thuộc tuần mới | Pass |
+| Thống kê tuần | `test/domain/weekly_stats_test.dart` | Định nghĩa đếm 7.1, bỏ meal xóa mềm, ranh giới tuần | Pass |
+| Đủ dữ liệu | `test/domain/data_sufficiency_test.dart` | 3 ngày → chưa đủ, 4 ngày → đủ | Pass |
+| Phản hồi tuần | `test/domain/feedback_rules_test.dart` | Tăng / giảm / không đủ dữ liệu / tối đa 3 câu | Pass |
+| Thử thách | `test/domain/challenge_rules_test.dart` | Đề xuất target, completed/failed (max & min), streak | Pass |
+| Chọn gợi ý | `test/domain/tip_selector_test.dart` | Lọc theo mục tiêu + applies_to, tối đa 3, bỏ mã lạ | Pass |
+| Bữa mặc định | `test/domain/meal_type_rules_test.dart` | Khung giờ sáng/trưa/tối/phụ | Pass |
+| Parser AI | `test/data/meal_response_parser_test.dart` | JSON hợp lệ, thiếu trường, mã lạ, recognized=false, không phải JSON | Pass |
+| Parser thực đơn | `test/data/menu_response_parser_test.dart` | Cắt how_to_order > 80 ký tự | Pass |
+| Chặn lỗi AI | `test/data/ai_guards_test.dart` | Giới hạn 6 lần/phút, phân loại lỗi 403/429/mạng | Pass |
+| Core & Định dạng | `test/core/result_and_formatters_test.dart` | `Result` (`Ok`/`Err`), `WireEnum` và `Formatters` giờ Việt Nam | Pass |
+| Widget Mục tiêu | `test/presentation/widgets/goal_option_tile_test.dart` | Hiển thị, trạng thái chọn và callback `onTap` của `GoalOptionTile` | Pass |
+| Widget Chip & Rỗng | `test/presentation/widgets/level_chip_and_empty_state_test.dart` | Nhãn màu `LevelChip` và nút hành động của `EmptyState` | Pass |
 
 ## 2. Kiểm thử thủ công nhận diện ảnh
 
