@@ -121,6 +121,7 @@ class _ProfileBody extends StatelessWidget {
             onTap: () => _pickGoal(context),
           ),
         ),
+        const SizedBox(height: 10),
         NutritionProfileTile(
           value: profile.nutrition,
           onChanged: (value) {
@@ -130,6 +131,7 @@ class _ProfileBody extends StatelessWidget {
             }
           },
         ),
+        const SizedBox(height: 10),
         Card(
           child: ListTile(
             leading: Icon(Icons.lightbulb_outline, color: theme.colorScheme.secondary),

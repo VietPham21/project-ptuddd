@@ -1,32 +1,71 @@
 import 'package:flutter/material.dart';
 
+/// Bảng màu NutriTrack: xanh lá đậm (hành động) + vàng nghệ (nhận diện).
 class AppColors {
-  // Primary - Emerald / Healthy Green
-  static const Color primary = Color(0xFF10B981);
-  static const Color primaryDark = Color(0xFF059669);
-  static const Color primaryLight = Color(0xFFD1FAE5);
+  AppColors._();
 
-  // Secondary - Amber / Warm Sunshine
-  static const Color secondary = Color(0xFFF59E0B);
-  static const Color secondaryLight = Color(0xFFFEF3C7);
+  /// Vàng nghệ: nền của "Bát hôm nay", icon ứng dụng và màn hình khởi động.
+  static const Color turmeric = Color(0xFFFFC94A);
 
-  // Status Colors
-  static const Color success = Color(0xFF10B981);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color error = Color(0xFFEF4444);
-  static const Color info = Color(0xFF3B82F6);
+  /// Mực xanh đen: chữ và nét mặt của chiếc bát.
+  static const Color ink = Color(0xFF16241D);
 
-  // Surfaces & Backgrounds - Light
-  static const Color backgroundLight = Color(0xFFF8FAFC);
-  static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color cardBorderLight = Color(0xFFE2E8F0);
-  static const Color textPrimaryLight = Color(0xFF0F172A);
-  static const Color textSecondaryLight = Color(0xFF64748B);
+  static const ColorScheme light = ColorScheme(
+    brightness: Brightness.light,
+    primary: Color(0xFF0B6B4B),
+    onPrimary: Colors.white,
+    primaryContainer: Color(0xFFDCF1E1),
+    onPrimaryContainer: Color(0xFF08402D),
+    secondary: Color(0xFFA86200),
+    onSecondary: Colors.white,
+    secondaryContainer: Color(0xFFFFEDBF),
+    onSecondaryContainer: Color(0xFF4A3000),
+    tertiary: Color(0xFF6B5200),
+    onTertiary: Colors.white,
+    tertiaryContainer: turmeric,
+    onTertiaryContainer: Color(0xFF2A2000),
+    error: Color(0xFFB3261E),
+    onError: Colors.white,
+    surface: Colors.white,
+    onSurface: ink,
+    onSurfaceVariant: Color(0xFF55645B),
+    surfaceContainerLowest: Colors.white,
+    surfaceContainerLow: Color(0xFFFAFCF8),
+    surfaceContainer: Color(0xFFF1F5EE),
+    surfaceContainerHigh: Color(0xFFEAF0E7),
+    surfaceContainerHighest: Color(0xFFE2E9DF),
+    outline: Color(0xFF8A988F),
+    outlineVariant: Color(0xFFDAE2D7),
+  );
 
-  // Surfaces & Backgrounds - Dark
-  static const Color backgroundDark = Color(0xFF0F172A);
-  static const Color surfaceDark = Color(0xFF1E293B);
-  static const Color cardBorderDark = Color(0xFF334155);
-  static const Color textPrimaryDark = Color(0xFFF8FAFC);
-  static const Color textSecondaryDark = Color(0xFF94A3B8);
+  static const ColorScheme dark = ColorScheme(
+    brightness: Brightness.dark,
+    primary: Color(0xFF6BD6A2),
+    onPrimary: Color(0xFF00341F),
+    primaryContainer: Color(0xFF174A35),
+    onPrimaryContainer: Color(0xFFC5F0D6),
+    secondary: Color(0xFFF2B84B),
+    onSecondary: Color(0xFF3A2700),
+    secondaryContainer: Color(0xFF4A3A12),
+    onSecondaryContainer: Color(0xFFFFE7AE),
+    tertiary: Color(0xFFFFD779),
+    onTertiary: Color(0xFF3A2D00),
+    tertiaryContainer: Color(0xFF43360D),
+    onTertiaryContainer: Color(0xFFFFEBB8),
+    error: Color(0xFFFFB4AB),
+    onError: Color(0xFF690005),
+    surface: Color(0xFF19221D),
+    onSurface: Color(0xFFECF2EC),
+    onSurfaceVariant: Color(0xFFA9B7AD),
+    surfaceContainerLowest: Color(0xFF0B110E),
+    surfaceContainerLow: Color(0xFF19221D),
+    surfaceContainer: Color(0xFF1E2823),
+    surfaceContainerHigh: Color(0xFF26312B),
+    surfaceContainerHighest: Color(0xFF303C35),
+    outline: Color(0xFF7C8B81),
+    outlineVariant: Color(0xFF34413A),
+  );
+
+  static const Color backgroundLight = Color(0xFFF1F5EE);
+  static const Color backgroundDark = Color(0xFF0F1613);
 }

@@ -17,6 +17,7 @@ class DailyNutrition {
     required this.lowVegMeals,
     required this.lowProteinMeals,
     required this.sweetNames,
+    required this.byType,
   });
 
   final int mealCount, sugaryDrinks, unratedDrinks, sweetFoods, highFatMeals;
@@ -24,6 +25,9 @@ class DailyNutrition {
 
   /// Chỉ hiện trên thiết bị, không nối tên món vào prompt.
   final List<String> sweetNames;
+
+  /// Bữa mới nhất của từng loại bữa, dùng cho dãy bữa trong ngày ở Trang chủ.
+  final Map<MealType, Meal> byType;
 
   int get sweets => sugaryDrinks + sweetFoods;
 
@@ -36,6 +40,7 @@ class DailyNutrition {
     var count = 0, drinks = 0, unrated = 0, desserts = 0, fatty = 0;
     var mains = 0, veg = 0, protein = 0, lowVeg = 0, lowProtein = 0;
     final names = <String>[];
+    final byType = <MealType, Meal>{};
     for (final meal in meals) {
       if (meal.isDeleted ||
           (excludeId != null && meal.id == excludeId) ||
@@ -45,6 +50,8 @@ class DailyNutrition {
         continue;
       }
       count++;
+      final latest = byType[meal.mealType];
+      if (latest == null || meal.eatenAt.isAfter(latest.eatenAt)) byType[meal.mealType] = meal;
       for (final item in meal.items) {
         if (!item.knows(LevelAttribute.sugar)) {
           if (item.category == FoodCategory.drink) unrated++;
@@ -86,6 +93,7 @@ class DailyNutrition {
       lowVegMeals: lowVeg,
       lowProteinMeals: lowProtein,
       sweetNames: List.unmodifiable(names),
+      byType: Map.unmodifiable(byType),
     );
   }
 

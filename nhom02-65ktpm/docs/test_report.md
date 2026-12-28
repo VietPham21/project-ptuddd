@@ -6,7 +6,7 @@ Chạy trong thư mục `nhom02-65ktpm/src` (cập nhật ngày 28/12/2026):
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # 126/126 All tests passed!
+flutter test      # 133/133 All tests passed!
 ```
 
 | Nhóm test | File | Nội dung chính | Kết quả |
@@ -31,6 +31,7 @@ flutter test      # 126/126 All tests passed!
 | Thử thách chưa chốt | `test/challenge_pending_test.dart` | Chưa chốt khi còn ly chưa rõ độ ngọt, không tràn viền ở máy hẹp | Pass |
 | Xem trước và lưu | `test/review_flow_test.dart` | Chỉ ghi nhật ký khi bấm lưu, hỏi trước khi thoát | Pass |
 | Thẻ bữa ăn | `test/meal_card_test.dart` | Không ghi độ ngọt thấp khi còn ly chưa rõ | Pass |
+| Trang chủ | `test/presentation/screens/home_screen_test.dart` | Bát hôm nay theo nhật ký, đổi món, ô thử thách, màn hẹp 320 px và chữ to ở cả nền sáng/tối | Pass |
 
 ## 2. Kiểm thử thủ công nhận diện ảnh
 

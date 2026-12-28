@@ -12,7 +12,7 @@ Trợ lý gợi ý và hình thành thói quen ăn uống lành mạnh bằng nh
 | Phân hệ | Mô tả |
 | --- | --- |
 | Đăng nhập & Hồ sơ | Đăng nhập bằng email hoặc Google, xác nhận ≥ 18 tuổi, chọn mục tiêu, thói quen và giờ nhắc. Có thể thêm hoặc xóa chiều cao, cân nặng hiện tại, cân nặng mong muốn và mức vận động. |
-| Hôm nay | Tổng hợp nhật ký theo giờ Việt Nam, đề xuất món cho bữa tiếp theo, cho phép đổi món và mở quét thực đơn. |
+| Hôm nay | "Bát hôm nay" đầy dần theo nhật ký trong ngày (giờ Việt Nam): có rau thì thêm lá, có đạm thì thêm trứng. Đề xuất món cho bữa tiếp theo, cho phép đổi món và mở quét thực đơn. |
 | Quét món ăn | Chụp/chọn ảnh → Gemini đánh giá **mức độ** (thấp/vừa/cao) cho đường, dầu mỡ, tinh bột, rau, đạm, năng lượng và chọn **mã gợi ý** từ thư viện → màn hình xác nhận |
 | Nhập tên món | Gõ tên món, AI đánh giá; lỗi AI thì tự chọn mức độ bằng chip |
 | Gọi món thông minh | Chụp hoặc chọn ảnh thực đơn → tối đa 3 món theo mục tiêu và các bữa đã ghi → xem trước từng món. |

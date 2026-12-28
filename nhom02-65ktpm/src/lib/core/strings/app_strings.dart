@@ -28,7 +28,7 @@ class AppStrings {
   static const tabDiary = 'Nhật ký';
   static const tabReport = 'Báo cáo';
   static const tabProfile = 'Hồ sơ';
-  static const scanFab = 'Quét';
+  static const scanFab = 'Ghi bữa';
   static const comingSoon = 'Tính năng đang được phát triển';
 
   // An toàn & miễn trừ trách nhiệm (bắt buộc hiển thị)
@@ -111,7 +111,7 @@ class AppStrings {
   }
 
   static String themeMode(AppThemeMode mode) => switch (mode) {
-        AppThemeMode.system => 'Theo hệ thống',
+        AppThemeMode.system => 'Hệ thống',
         AppThemeMode.light => 'Sáng',
         AppThemeMode.dark => 'Tối',
       };

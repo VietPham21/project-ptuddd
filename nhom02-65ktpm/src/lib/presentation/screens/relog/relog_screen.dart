@@ -11,6 +11,7 @@ import '../../../domain/entities/favorite_food.dart';
 import '../../../domain/enums.dart';
 import '../../utils/serving_labels.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/food_art.dart';
 import '../review/review_meal_screen.dart';
 
 /// "Ăn lại": danh sách món hay ăn, chạm 1 lần để ghi lại ngay.
@@ -92,7 +93,7 @@ class _RelogScreenState extends State<RelogScreen> {
                 Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
-                    leading: CircleAvatar(child: Icon(RelogScreen.categoryIcon(favorite.category))),
+                    leading: FoodBadge(category: favorite.category, size: 44),
                     title: Text(favorite.serving.describe(favorite.name)),
                     subtitle: Text(
                       '${AppStrings.category(favorite.category)} • '

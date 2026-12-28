@@ -10,6 +10,7 @@ import '../../../domain/enums.dart';
 import '../../../domain/rules/challenge_rules.dart';
 import '../../../domain/rules/vn_calendar.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/challenge_slots.dart';
 
 /// Thẻ thử thách tuần (+ lịch sử & streak nếu [showHistory]).
 /// Dùng ở Trang chủ (không lịch sử) và Báo cáo (có lịch sử).
@@ -266,60 +267,70 @@ class _ActiveCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.emoji_events_outlined, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(ChallengeStrings.weeklyChallenge, style: theme.textTheme.titleSmall),
-                ),
-                if (streak > 0)
-                  Chip(
-                    avatar: const Icon(Icons.local_fire_department, size: 18),
-                    label: Text(ChallengeStrings.streak(streak)),
-                    visualDensity: VisualDensity.compact,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              ChallengeStrings.title(type, target),
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: ratio,
-                minHeight: 10,
-                color: barColor,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
                 Expanded(
                   child: Text(
-                    [
-                      ChallengeStrings.progress(type, progress, target),
-                      if (unratedDrinks > 0) ChallengeStrings.unratedDrinks(unratedDrinks),
-                      message,
-                    ].join(' • '),
-                    style: theme.textTheme.bodySmall,
+                    ChallengeStrings.weeklyChallenge,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),
+                if (streak > 0) ...[
+                  Icon(Icons.local_fire_department_rounded,
+                      size: 18, color: theme.colorScheme.secondary),
+                  const SizedBox(width: 4),
+                  Text(ChallengeStrings.streak(streak), style: theme.textTheme.labelMedium),
+                ],
                 if (challenge.status == ChallengeStatus.active)
                   IconButton(
                     tooltip: ChallengeStrings.editTarget,
-                    icon: const Icon(Icons.tune, size: 20),
+                    icon: const Icon(Icons.tune_rounded, size: 20),
                     onPressed: onEditTarget,
-                  ),
+                  )
+                else
+                  const SizedBox(width: 8, height: 40),
               ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(ChallengeStrings.title(type, target), style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 14),
+                  // Con số nhỏ: đếm từng ly/bữa cho dễ hình dung. Số lớn: dùng thanh.
+                  if (target > 0 && target <= ChallengeSlots.maxSlots && progress <= ChallengeSlots.maxSlots)
+                    ChallengeSlots(type: type, target: target, progress: progress)
+                  else
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: ratio,
+                        minHeight: 10,
+                        color: barColor,
+                        backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  Text(
+                    [
+                      ChallengeStrings.progress(type, progress, target),
+                      if (unratedDrinks > 0) ChallengeStrings.unratedDrinks(unratedDrinks),
+                    ].join(', '),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Text(
+                    message,
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

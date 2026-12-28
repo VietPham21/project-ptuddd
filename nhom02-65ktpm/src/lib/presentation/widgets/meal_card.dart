@@ -5,6 +5,7 @@ import '../../domain/entities/meal.dart';
 import '../../domain/enums.dart';
 import '../utils/formatters.dart';
 import '../utils/serving_labels.dart';
+import 'food_art.dart';
 import 'level_chip.dart';
 
 /// Thẻ tóm tắt một bữa ăn trong nhật ký.
@@ -59,50 +60,51 @@ class MealCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
+          padding: const EdgeInsets.all(14),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Icon(mealTypeIcon(meal.mealType), color: theme.colorScheme.primary),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      names,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${AppStrings.mealType(meal.mealType)} • $when',
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
+              Row(
+                children: [
+                  FoodBadge(category: meal.items.firstOrNull?.category ?? FoodCategory.mainDish),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final attribute in const [
-                          LevelAttribute.sugar,
-                          LevelAttribute.fat,
-                          LevelAttribute.veg,
-                        ])
-                          if (_maxLevel(attribute) case final level?)
-                            LevelChip(attribute: attribute, level: level, compact: true),
+                        Text(
+                          names,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                        ),
+                        Text(
+                          '${AppStrings.mealType(meal.mealType)}, $when',
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(inputMethodIcon(meal.inputMethod),
+                      size: 18, color: theme.colorScheme.onSurfaceVariant),
+                ],
               ),
-              Icon(inputMethodIcon(meal.inputMethod),
-                  size: 18, color: theme.colorScheme.onSurfaceVariant),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final attribute in const [
+                    LevelAttribute.sugar,
+                    LevelAttribute.fat,
+                    LevelAttribute.veg,
+                  ])
+                    if (_maxLevel(attribute) case final level?)
+                      LevelChip(attribute: attribute, level: level, compact: true),
+                ],
+              ),
             ],
           ),
         ),
