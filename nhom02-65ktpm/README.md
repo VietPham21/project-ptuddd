@@ -13,6 +13,7 @@ nhom02-65ktpm/
 ├── README.md                                             # Tài liệu tổng quan và hướng dẫn nhanh
 ├── docs/
 │   ├── TH4_De_cuong_Project_cuoi_ky_NutriTrack_AI.docx   # Đề cương chi tiết dự án
+│   ├── N2_65KTPM_Mobile_NutriTrackAI.docx                # Báo cáo đồ án cuối kỳ
 │   ├── firebase_setup.md                                 # Hướng dẫn cấu hình Firebase (gói Spark)
 │   ├── demo_script.md                                    # Kịch bản demo sản phẩm cuối kỳ
 │   ├── test_report.md                                    # Báo cáo kiểm thử tự động & thủ công
