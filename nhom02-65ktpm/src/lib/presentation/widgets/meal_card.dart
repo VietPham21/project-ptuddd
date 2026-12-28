@@ -4,6 +4,7 @@ import '../../core/strings/app_strings.dart';
 import '../../domain/entities/meal.dart';
 import '../../domain/enums.dart';
 import '../utils/formatters.dart';
+import '../utils/serving_labels.dart';
 import 'level_chip.dart';
 
 /// Thẻ tóm tắt một bữa ăn trong nhật ký.
@@ -31,19 +32,25 @@ class MealCard extends StatelessWidget {
       };
 
   /// Mức "nổi bật nhất" của một thuộc tính trong cả bữa (lấy mức cao nhất).
-  Level _maxLevel(LevelAttribute attribute) {
-    var result = Level.low;
+  /// Trả về null nếu còn món chưa rõ có thể cao hơn, tránh hiện "thấp" sai.
+  Level? _maxLevel(LevelAttribute attribute) {
+    Level? result;
+    var hasUnknown = false;
     for (final item in meal.items) {
+      if (!item.knows(attribute)) {
+        hasUnknown = true;
+        continue;
+      }
       final level = item.levels.of(attribute);
-      if (level.index > result.index) result = level;
+      if (result == null || level.index > result.index) result = level;
     }
-    return result;
+    return hasUnknown && result != Level.high ? null : result;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final names = meal.items.map((i) => i.name).join(', ');
+    final names = meal.items.map((item) => item.serving.describe(item.name)).join(', ');
     final when = showDate ? Formatters.dateTime(meal.eatenAt) : Formatters.time(meal.eatenAt);
 
     return Card(
@@ -87,7 +94,8 @@ class MealCard extends StatelessWidget {
                           LevelAttribute.fat,
                           LevelAttribute.veg,
                         ])
-                          LevelChip(attribute: attribute, level: _maxLevel(attribute), compact: true),
+                          if (_maxLevel(attribute) case final level?)
+                            LevelChip(attribute: attribute, level: level, compact: true),
                       ],
                     ),
                   ],

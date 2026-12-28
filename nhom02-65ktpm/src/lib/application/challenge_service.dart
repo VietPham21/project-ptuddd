@@ -71,6 +71,7 @@ class ChallengeService {
 
     controller = StreamController<ChallengeViewState>(
       onListen: () {
+        _session.addListener(emit);
         if (!_finalizedThisSession) {
           _finalizedThisSession = true;
           unawaited(finalizePastWeeks());
@@ -84,6 +85,8 @@ class ChallengeService {
         );
         reportSub = _report.watch().listen(
           (v) {
+            // Người dùng vừa bổ sung độ ngọt cho tuần trước: chốt lại thử thách đang chờ.
+            if (report != null && _hasPending(challenges, v)) unawaited(finalizePastWeeks());
             report = v;
             emit();
           },
@@ -91,11 +94,19 @@ class ChallengeService {
         );
       },
       onCancel: () async {
+        _session.removeListener(emit);
         await challengeSub?.cancel();
         await reportSub?.cancel();
       },
     );
     return controller.stream;
+  }
+
+  static bool _hasPending(List<Challenge>? challenges, WeeklyReport report) {
+    final weekKey = VnCalendar.dateKey(report.current.weekStart);
+    return challenges?.any((c) =>
+            c.status == ChallengeStatus.active && c.weekStart.compareTo(weekKey) < 0) ??
+        false;
   }
 
   ChallengeViewState _buildState(List<Challenge> challenges, WeeklyReport report) {
@@ -110,6 +121,7 @@ class ChallengeService {
         lastWeek: report.previous,
         lastWeekSufficient: report.previousSufficient,
         goal: _session.goal,
+        usualSugaryDrinks: _session.profile?.baseline.sugaryDrinksPerWeek,
       ),
       streak: ChallengeRules.streak(challenges, currentWeekStart: weekKey),
       history: challenges.where((c) => c.weekStart.compareTo(weekKey) < 0).toList(),
@@ -153,6 +165,7 @@ class ChallengeService {
   }
 
   /// Chốt kết quả các thử thách còn `active` của những tuần đã kết thúc.
+  /// Chưa thể kết luận (còn ly chưa rõ độ ngọt) thì giữ `active` để chốt sau.
   Future<void> finalizePastWeeks({DateTime? now}) async {
     try {
       final uid = _session.uid;
@@ -165,13 +178,13 @@ class ChallengeService {
         final weekStart = VnCalendar.parseDateKey(c.weekStart);
         final range = VnCalendar.weekRangeUtc(weekStart);
         final meals = await _meals.getMealsBetween(uid, range.start, range.end);
-        final progress = ChallengeRules.progressFor(c.type, WeeklyStats.compute(meals, weekStart));
+        final stats = WeeklyStats.compute(meals, weekStart);
+        final progress = ChallengeRules.progressFor(c.type, stats);
+        final status = ChallengeRules.outcome(c.type, c.target, stats);
+        if (status == null && progress == c.progress) continue;
         _challenges.saveChallenge(
           uid,
-          c.copyWith(
-            progress: progress,
-            status: ChallengeRules.evaluate(c.type, c.target, progress),
-          ),
+          c.copyWith(progress: progress, status: status),
         );
       }
     } catch (e) {

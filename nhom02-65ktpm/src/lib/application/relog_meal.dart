@@ -19,6 +19,8 @@ class RelogMeal {
       name: favorite.name,
       category: favorite.category,
       levels: favorite.levels,
+      knownLevels: favorite.knownLevels,
+      serving: favorite.serving,
     );
     return item.copyWith(tips: _tips.forManualItem(item));
   }

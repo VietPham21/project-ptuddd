@@ -2,6 +2,8 @@
 class HomeStrings {
   HomeStrings._();
 
+  static String unratedDrinks(int n) => '$n đồ uống chưa rõ độ ngọt';
+
   static String greeting(String name) => name.isEmpty ? 'Xin chào!' : 'Chào $name!';
   static String goalLine(String goal) => 'Mục tiêu: $goal';
   static const today = 'Hôm nay';

@@ -32,6 +32,10 @@ class ScanOptionsSheet {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(ScanSheetStrings.title, style: Theme.of(sheetContext).textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text('Khi phân tích, AI nhận ảnh hoặc tên món, mục tiêu và thống kê trong ngày. '
+                  'Số đo và tên các món đã ghi không được gửi kèm.',
+                  style: Theme.of(sheetContext).textTheme.bodySmall),
               const SizedBox(height: 8),
               _Option(
                 icon: Icons.photo_camera_outlined,
@@ -43,12 +47,6 @@ class ScanOptionsSheet {
                 ),
               ),
               _Option(
-                icon: Icons.restaurant_menu,
-                title: MenuStrings.sheetTitle,
-                subtitle: MenuStrings.sheetSub,
-                onTap: () => openAfterClose(sheetContext, () => MenuScanScreen.open(context)),
-              ),
-              _Option(
                 icon: Icons.photo_library_outlined,
                 title: ScanStrings.fromGallery,
                 subtitle: ScanStrings.fromGallerySub,
@@ -56,6 +54,12 @@ class ScanOptionsSheet {
                   sheetContext,
                   () => ScanPhotoScreen.open(context, ImageSource.gallery),
                 ),
+              ),
+              _Option(
+                icon: Icons.restaurant_menu,
+                title: MenuStrings.sheetTitle,
+                subtitle: MenuStrings.sheetSub,
+                onTap: () => openAfterClose(sheetContext, () => MenuScanScreen.open(context)),
               ),
               _Option(
                 icon: Icons.keyboard_outlined,

@@ -80,6 +80,10 @@ class _ChallengeSectionState extends State<ChallengeSection> {
     return _ActiveCard(
       challenge: current,
       progress: state.liveProgress,
+      unratedDrinks: current.type == ChallengeType.maxSugaryDrinks
+          ? state.currentStats.unratedDrinks
+          : 0,
+      uncertain: ChallengeRules.isUncertain(current.type, current.target, state.currentStats),
       streak: state.streak,
       onEditTarget: () async {
         final target = await showTargetDialog(context, current.type, current.target);
@@ -174,7 +178,9 @@ class _ProposalCardState extends State<_ProposalCard> {
               children: [
                 Icon(Icons.emoji_events_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Text(ChallengeStrings.newChallenge, style: theme.textTheme.titleMedium),
+                Expanded(
+                  child: Text(ChallengeStrings.newChallenge, style: theme.textTheme.titleMedium),
+                ),
               ],
             ),
             const SizedBox(height: 4),
@@ -195,16 +201,20 @@ class _ProposalCardState extends State<_ProposalCard> {
               icon: const Icon(Icons.tune, size: 18),
               label: const Text(ChallengeStrings.editTarget),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(onPressed: widget.onSkip, child: const Text(ChallengeStrings.skip)),
-                const SizedBox(width: 4),
-                FilledButton(
-                  onPressed: () => widget.onAccept(_target),
-                  child: const Text(ChallengeStrings.accept),
-                ),
-              ],
+            // Tự xuống dòng khi màn hình hẹp hoặc người dùng đặt chữ to.
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 4,
+                children: [
+                  TextButton(onPressed: widget.onSkip, child: const Text(ChallengeStrings.skip)),
+                  FilledButton(
+                    onPressed: () => widget.onAccept(_target),
+                    child: const Text(ChallengeStrings.accept),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -217,12 +227,20 @@ class _ActiveCard extends StatelessWidget {
   const _ActiveCard({
     required this.challenge,
     required this.progress,
+    required this.unratedDrinks,
+    required this.uncertain,
     required this.streak,
     required this.onEditTarget,
   });
 
   final Challenge challenge;
   final int progress;
+
+  /// Số ly chưa rõ độ ngọt (chỉ với thử thách giới hạn đồ uống nhiều đường).
+  final int unratedDrinks;
+
+  /// Các ly chưa rõ độ ngọt có thể làm vượt mục tiêu.
+  final bool uncertain;
   final int streak;
   final VoidCallback onEditTarget;
 
@@ -239,7 +257,11 @@ class _ActiveCard extends StatelessWidget {
         ? LevelColors.colorsOf(LevelTone.caution, theme.brightness).foreground
         : theme.colorScheme.primary;
     final message = type.isMaxType
-        ? (onTrack ? ChallengeStrings.onTrackMax : ChallengeStrings.overMax)
+        ? (uncertain
+            ? ChallengeStrings.uncertainMax
+            : onTrack
+                ? ChallengeStrings.onTrackMax
+                : ChallengeStrings.overMax)
         : (onTrack ? ChallengeStrings.reachedMin : ChallengeStrings.keepGoingMin);
 
     return Card(
@@ -283,7 +305,11 @@ class _ActiveCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${ChallengeStrings.progress(type, progress, target)} • $message',
+                    [
+                      ChallengeStrings.progress(type, progress, target),
+                      if (unratedDrinks > 0) ChallengeStrings.unratedDrinks(unratedDrinks),
+                      message,
+                    ].join(' • '),
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
@@ -352,6 +378,8 @@ class _HistoryRow extends StatelessWidget {
       ChallengeStatus.failed => LevelTone.neutral,
       _ => null,
     };
+    // Tuần đã qua mà vẫn `active`: chưa đủ thông tin để kết luận.
+    final pending = challenge.status == ChallengeStatus.active;
     final colors = tone == null ? null : LevelColors.colorsOf(tone, theme.brightness);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -367,6 +395,8 @@ class _HistoryRow extends StatelessWidget {
                   '${ChallengeStrings.progress(challenge.type, challenge.progress, challenge.target)}',
                   style: theme.textTheme.bodySmall,
                 ),
+                if (pending && challenge.type == ChallengeType.maxSugaryDrinks)
+                  Text(ChallengeStrings.pendingHint, style: theme.textTheme.bodySmall),
               ],
             ),
           ),
@@ -377,7 +407,7 @@ class _HistoryRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              ChallengeStrings.status(challenge.status),
+              pending ? ChallengeStrings.pending : ChallengeStrings.status(challenge.status),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,

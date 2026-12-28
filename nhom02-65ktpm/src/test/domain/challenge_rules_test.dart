@@ -72,6 +72,20 @@ void main() {
     });
   });
 
+  test('outcome: chưa kết luận khi các ly chưa rõ độ ngọt có thể làm vượt mục tiêu', () {
+    WeeklyStats drinks(int sugary, int unrated) =>
+        WeeklyStats(weekStart: lastWeek, sugaryDrinks: sugary, unratedDrinks: unrated);
+    ChallengeStatus? result(WeeklyStats s) =>
+        ChallengeRules.outcome(ChallengeType.maxSugaryDrinks, 3, s);
+    expect(result(drinks(0, 7)), isNull);
+    expect(result(drinks(1, 2)), ChallengeStatus.completed);
+    expect(result(drinks(4, 1)), ChallengeStatus.failed);
+    expect(
+      ChallengeRules.outcome(ChallengeType.maxFriedMeals, 3, drinks(0, 7)),
+      ChallengeStatus.completed,
+    );
+  });
+
   test('progressFor đếm đúng chỉ số theo loại thử thách', () {
     final s = stats(sugary: 2, lessSugar: 3, veg: 7, friedMeals: 1);
     expect(ChallengeRules.progressFor(ChallengeType.maxSugaryDrinks, s), 2);

@@ -8,14 +8,21 @@ import '../../widgets/disclaimer_note.dart';
 import '../../widgets/level_selector.dart';
 import '../../widgets/tip_card.dart';
 import 'review_controller.dart';
+import 'serving_editor.dart';
 
 /// Thẻ một món trên màn hình xác nhận: sửa tên, loại, mức độ; xem gợi ý.
 /// Món AI không chắc chắn (confidence = low) có viền vàng + "Vui lòng kiểm tra lại".
 class FoodItemCard extends StatefulWidget {
-  const FoodItemCard({super.key, required this.entry, required this.controller});
+  const FoodItemCard({
+    super.key,
+    required this.entry,
+    required this.controller,
+    this.planning = false,
+  });
 
   final EditableItem entry;
   final ReviewController controller;
+  final bool planning;
 
   @override
   State<FoodItemCard> createState() => _FoodItemCardState();
@@ -86,9 +93,11 @@ class _FoodItemCardState extends State<FoodItemCard> {
                   children: [
                     const Icon(Icons.warning_amber_rounded, size: 18, color: LevelColors.reviewBorder),
                     const SizedBox(width: 6),
-                    Text(
-                      ReviewStrings.checkAgain,
-                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                    Expanded(
+                      child: Text(
+                        ReviewStrings.checkAgain,
+                        style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),
@@ -126,15 +135,34 @@ class _FoodItemCardState extends State<FoodItemCard> {
                         ],
                       ),
                       const SizedBox(height: 12),
+                      ServingEditor(
+                        serving: item.serving,
+                        isDrink: item.category == FoodCategory.drink,
+                        planning: widget.planning,
+                        onChanged: (value) => controller.setServing(entry, value),
+                      ),
+                      if (item.serving.hasReducedSugar && !item.knows(LevelAttribute.sugar))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            'Nếu biết độ ngọt của ly này, bạn chọn lại bên dưới nhé. '
+                            'Để trống thì báo cáo ghi là chưa rõ độ ngọt.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      const SizedBox(height: 12),
                       Text(ReviewStrings.levels, style: theme.textTheme.labelLarge),
                       const SizedBox(height: 4),
                       for (final attribute in LevelAttribute.values)
                         LevelSelector(
                           attribute: attribute,
+                          known: item.knows(attribute),
                           value: item.levels.of(attribute),
                           onChanged: (level) => controller.setLevel(entry, attribute, level),
                         ),
-                      if (item.tips.isNotEmpty) ...[
+                      if (!widget.planning &&
+                          !item.serving.hasReducedSugar &&
+                          item.tips.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         Text(ReviewStrings.tips, style: theme.textTheme.labelLarge),
                         for (final tip in item.tips) TipCard(tip: tip),

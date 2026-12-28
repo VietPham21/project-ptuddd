@@ -67,6 +67,7 @@ class _ScanPhotoScreenState extends State<ScanPhotoScreen> {
           items: value,
           inputMethod: InputMethod.photo,
           fromAi: true,
+          planning: true,
           replace: true,
         );
       case Err(:final failure):
@@ -77,7 +78,7 @@ class _ScanPhotoScreenState extends State<ScanPhotoScreen> {
     }
   }
 
-  void _manual() => ReviewMealScreen.openManual(context, replace: true);
+  void _manual() => ReviewMealScreen.openManual(context, planning: true, replace: true);
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +124,7 @@ class _ScanPhotoScreenState extends State<ScanPhotoScreen> {
               children: [
                 Icon(Icons.lock_outline, size: 14, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
-                Text(ScanStrings.privacyNote, style: theme.textTheme.bodySmall),
+                Flexible(child: Text(ScanStrings.privacyNote, style: theme.textTheme.bodySmall)),
               ],
             ),
           ],

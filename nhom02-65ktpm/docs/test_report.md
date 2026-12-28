@@ -2,11 +2,11 @@
 
 ## 1. Kiểm thử tự động
 
-Chạy trong thư mục `nhom02-65ktpm/src` (cập nhật ngày 30/11/2026):
+Chạy trong thư mục `nhom02-65ktpm/src` (cập nhật ngày 28/12/2026):
 
 ```bash
 flutter analyze   # No issues found!
-flutter test      # 90/90 All tests passed!
+flutter test      # 126/126 All tests passed!
 ```
 
 | Nhóm test | File | Nội dung chính | Kết quả |
@@ -24,6 +24,13 @@ flutter test      # 90/90 All tests passed!
 | Core & Định dạng | `test/core/result_and_formatters_test.dart` | `Result` (`Ok`/`Err`), `WireEnum` và `Formatters` giờ Việt Nam | Pass |
 | Widget Mục tiêu | `test/presentation/widgets/goal_option_tile_test.dart` | Hiển thị, trạng thái chọn và callback `onTap` của `GoalOptionTile` | Pass |
 | Widget Chip & Rỗng | `test/presentation/widgets/level_chip_and_empty_state_test.dart` | Nhãn màu `LevelChip` và nút hành động của `EmptyState` | Pass |
+| Gợi ý trong ngày | `test/domain/daily_coach_test.dart` | Tổng hợp theo ngày VN, gợi ý khác nhau theo nhật ký, mục tiêu và số đo | Pass |
+| Khẩu phần & cách gọi | `test/data/meal_serving_test.dart`, `test/data/relog_serving_test.dart`, `test/review_serving_test.dart`, `test/serving_editor_test.dart` | Cỡ ly, mức đường, ly giảm đường chưa rõ độ ngọt, giữ cách gọi khi ăn lại | Pass |
+| Ngữ cảnh thực đơn | `test/data/menu_context_test.dart` | Chỉ gửi số đếm trong ngày, nhật ký trống/lỗi/chậm vẫn quét được | Pass |
+| Số đo trong hồ sơ | `test/data/nutrition_profile_test.dart`, `test/nutrition_profile_tile_test.dart` | Tài khoản cũ vẫn đọc được, sửa và xóa số đo tùy chọn | Pass |
+| Thử thách chưa chốt | `test/challenge_pending_test.dart` | Chưa chốt khi còn ly chưa rõ độ ngọt, không tràn viền ở máy hẹp | Pass |
+| Xem trước và lưu | `test/review_flow_test.dart` | Chỉ ghi nhật ký khi bấm lưu, hỏi trước khi thoát | Pass |
+| Thẻ bữa ăn | `test/meal_card_test.dart` | Không ghi độ ngọt thấp khi còn ly chưa rõ | Pass |
 
 ## 2. Kiểm thử thủ công nhận diện ảnh
 

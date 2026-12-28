@@ -38,8 +38,19 @@ class ChallengeRules {
     required WeeklyStats? lastWeek,
     required bool lastWeekSufficient,
     required Goal goal,
+    int? usualSugaryDrinks,
   }) {
-    if (lastWeek == null || !lastWeekSufficient) return defaultProposal;
+    if (lastWeek == null || !lastWeekSufficient) {
+      if (goal == Goal.lessSugar && usualSugaryDrinks != null) {
+        // Mục tiêu hành vi có thể sửa. Không khuyến khích người không
+        // uống đồ ngọt mua thêm đồ uống để hoàn thành thử thách.
+        if (usualSugaryDrinks == 0) {
+          return const ChallengeProposal(ChallengeType.maxSugaryDrinks, 0);
+        }
+        return ChallengeProposal(ChallengeType.lessSugarOrders, usualSugaryDrinks >= 4 ? 2 : 1);
+      }
+      return defaultProposal;
+    }
 
     final sugar = lastWeek.sugaryDrinks >= 3
         ? ChallengeProposal(ChallengeType.maxSugaryDrinks, math.max(0, lastWeek.sugaryDrinks - 2))
@@ -83,6 +94,16 @@ class ChallengeRules {
     final success = type.isMaxType ? progress <= target : progress >= target;
     return success ? ChallengeStatus.completed : ChallengeStatus.failed;
   }
+
+  /// Kết quả của tuần đã qua, hoặc null khi chưa thể kết luận: số ly ngọt còn
+  /// trong giới hạn nhưng các ly chưa rõ độ ngọt có thể làm vượt mục tiêu.
+  static ChallengeStatus? outcome(ChallengeType type, int target, WeeklyStats stats) =>
+      isUncertain(type, target, stats) ? null : evaluate(type, target, progressFor(type, stats));
+
+  static bool isUncertain(ChallengeType type, int target, WeeklyStats stats) =>
+      type == ChallengeType.maxSugaryDrinks &&
+      stats.sugaryDrinks <= target &&
+      stats.sugaryDrinks + stats.unratedDrinks > target;
 
   /// Giữa tuần: thử thách "tối đa" đã vượt mục tiêu chưa / "tối thiểu" đã đạt chưa.
   static bool isOnTrack(ChallengeType type, int target, int progress) =>

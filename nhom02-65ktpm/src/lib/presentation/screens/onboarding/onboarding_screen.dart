@@ -9,6 +9,7 @@ import '../../../core/strings/auth_strings.dart';
 import '../../../domain/entities/user_profile.dart';
 import '../../../domain/enums.dart';
 import '../../widgets/goal_option_tile.dart';
+import '../../widgets/nutrition_profile_tile.dart';
 import '../../widgets/reminder_times_editor.dart';
 
 /// Onboarding 4 bước: xác nhận >= 18 tuổi, mục tiêu, thói quen ban đầu, giờ nhắc.
@@ -32,6 +33,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _ageChecked = false;
   String? _ageError;
   Goal _goal = Goal.balanced;
+  NutritionProfile _nutrition = const NutritionProfile();
   int _sugaryDrinks = 3;
   int _eatOut = 5;
   bool _remindersEnabled = true;
@@ -99,6 +101,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       birthYear: int.tryParse(_birthYearCtrl.text.trim()),
       ageConfirmed: true,
       goal: _goal,
+      nutrition: _nutrition,
       baseline: BaselineHabits(sugaryDrinksPerWeek: _sugaryDrinks, eatOutPerWeek: _eatOut),
       reminders: ReminderSettings(enabled: _remindersEnabled, times: _times),
     ));
@@ -227,6 +230,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             selected: goal == _goal,
             onTap: () => setState(() => _goal = goal),
           ),
+        const SizedBox(height: 12),
+        NutritionProfileTile(
+          value: _nutrition,
+          onChanged: (value) => setState(() => _nutrition = value),
+        ),
       ],
     );
   }

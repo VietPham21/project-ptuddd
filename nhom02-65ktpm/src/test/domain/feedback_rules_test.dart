@@ -8,6 +8,7 @@ void main() {
   WeeklyStats stats({
     int total = 10,
     int sugary = 0,
+    int unrated = 0,
     int veg = 6,
     int highFat = 0,
   }) =>
@@ -15,6 +16,7 @@ void main() {
         weekStart: week,
         totalMeals: total,
         sugaryDrinks: sugary,
+        unratedDrinks: unrated,
         mealsWithVeg: veg,
         highFatItems: highFat,
         loggedDays: 5,
@@ -63,6 +65,22 @@ void main() {
     );
     expect(codes(result), isNot(contains(FeedbackCode.sugaryDrinksUp)));
     expect(codes(result), isNot(contains(FeedbackCode.sugaryDrinksDown)));
+  });
+
+  test('còn ly chưa rõ độ ngọt -> không khen giảm hoặc không có đồ ngọt', () {
+    List<FeedbackCode> compare(WeeklyStats current, WeeklyStats previous) => codes(
+          FeedbackRules.build(
+            current: current,
+            currentSufficient: true,
+            previous: previous,
+            previousSufficient: true,
+          ),
+        );
+    expect(compare(stats(unrated: 7), stats(sugary: 5)), [FeedbackCode.keepGoing]);
+    expect(compare(stats(unrated: 1), stats()), [FeedbackCode.keepGoing]);
+    // Tuần trước có thể đã uống nhiều hơn số ghi nhận -> chưa chắc là tăng.
+    expect(compare(stats(sugary: 3), stats(sugary: 2, unrated: 2)), [FeedbackCode.keepGoing]);
+    expect(compare(stats(sugary: 5), stats(sugary: 2, unrated: 2)), [FeedbackCode.sugaryDrinksUp]);
   });
 
   test('tỷ lệ bữa có rau < 50% -> gợi ý thêm rau', () {

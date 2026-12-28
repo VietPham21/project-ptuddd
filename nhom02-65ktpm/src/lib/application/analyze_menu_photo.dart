@@ -4,7 +4,10 @@ import '../core/result.dart';
 import '../core/strings/menu_strings.dart';
 import '../data/ai/menu_analysis_service.dart';
 import '../domain/entities/tip.dart';
+import '../domain/enums.dart';
+import '../domain/rules/daily_nutrition.dart';
 import 'ai_allowed_tips.dart';
+import 'meal_queries.dart';
 import 'session_service.dart';
 import 'tips_cache.dart';
 
@@ -23,20 +26,35 @@ class MenuSuggestion {
   final List<TipSnapshot> reasons;
 }
 
+/// Giữ nguyên bối cảnh lúc quét để diễn giải đúng kết quả trên màn hình.
+class MenuAnalysis {
+  const MenuAnalysis({required this.goal, required this.day, required this.suggestions});
+
+  final Goal goal;
+  final DailyNutrition? day;
+  final List<MenuSuggestion> suggestions;
+}
+
 /// Use case: Gọi món thông minh — gợi ý TRƯỚC khi ăn theo mục tiêu.
 class AnalyzeMenuPhoto {
-  AnalyzeMenuPhoto(this._ai, this._tipsCache, this._session);
+  AnalyzeMenuPhoto(this._ai, this._tipsCache, this._session, this._meals);
 
   final MenuAnalysisService _ai;
   final TipsCache _tipsCache;
   final SessionService _session;
+  final MealQueries _meals;
 
-  Future<Result<List<MenuSuggestion>>> call(Uint8List jpeg) async {
+  Future<Result<MenuAnalysis>> call(Uint8List jpeg) async {
+    final dayFuture = _meals.dailyContext();
     await _tipsCache.ensureLoaded();
+    final day = await dayFuture;
+    final goal = _session.goal;
+    final allowed = allowedTipsForAi(_tipsCache, goal);
     final result = await _ai.analyzeMenuPhoto(
       jpeg,
-      goal: _session.goal,
-      allowedTips: allowedTipsForAi(_tipsCache, _session.goal),
+      goal: goal,
+      allowedTips: allowed,
+      day: day,
     );
     switch (result) {
       case Err(:final failure):
@@ -48,21 +66,21 @@ class AnalyzeMenuPhoto {
         if (value.recommendations.isEmpty) {
           return const Err(AppFailure(FailureType.notRecognized, MenuStrings.noSuggestion));
         }
-        final library = _tipsCache.byCode;
-        return Ok([
+        final library = {for (final tip in allowed) tip.code: tip};
+        final suggestions = [
           for (final r in value.recommendations)
             MenuSuggestion(
               menuItemName: r.menuItemName,
               howToOrder: r.howToOrder,
-              // Bỏ mã lạ / đã tắt (phòng hờ).
+              // Loại mã không nằm trong danh sách được phép cho lần quét này.
               reasons: r.tipCodes
                   .map((c) => library[c])
                   .whereType<Tip>()
-                  .where((t) => t.active)
                   .map((t) => t.toSnapshot())
                   .toList(),
             ),
-        ]);
+        ];
+        return Ok(MenuAnalysis(goal: goal, day: day, suggestions: suggestions));
     }
   }
 }

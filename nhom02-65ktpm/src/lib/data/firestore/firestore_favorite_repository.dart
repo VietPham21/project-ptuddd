@@ -20,7 +20,7 @@ class FirestoreFavoriteRepository implements FavoriteRepository {
         .orderBy('last_used_at', descending: true)
         .limit(limit)
         .snapshots()
-        .map((snap) => snap.docs.map((d) => _fromMap(d.id, d.data())).toList());
+        .map((snap) => snap.docs.map((d) => favoriteFromMap(d.id, d.data())).toList());
   }
 
   @override
@@ -30,9 +30,7 @@ class FirestoreFavoriteRepository implements FavoriteRepository {
     // các lần sau cộng dồn mà không cần đọc trước.
     FirestoreConverters.fireAndForget(
       _paths.favorites(uid).doc(id).set({
-        'name': item.name,
-        'category': item.category.value,
-        'levels': FirestoreConverters.levelsToMap(item.levels),
+        ...itemToMap(item),
         'use_count': FieldValue.increment(1),
         'last_used_at': Timestamp.now(),
       }, SetOptions(merge: true)),
@@ -40,12 +38,28 @@ class FirestoreFavoriteRepository implements FavoriteRepository {
     );
   }
 
-  FavoriteFood _fromMap(String id, Map<String, dynamic> m) => FavoriteFood(
-        id: id,
-        name: (m['name'] as String?) ?? '',
-        category: parseWire(FoodCategory.values, m['category'], FoodCategory.mainDish),
-        levels: FirestoreConverters.levelsFromMap(m['levels']),
-        useCount: FirestoreConverters.toInt(m['use_count']),
-        lastUsedAt: FirestoreConverters.toDateTime(m['last_used_at']),
-      );
+  static Map<String, dynamic> itemToMap(FoodItem item) => {
+        'name': item.name,
+        'category': item.category.value,
+        'levels': FirestoreConverters.levelsToMap(item.levels),
+        'known_levels': item.knownLevels?.map((a) => a.itemKey).toList() ??
+            (item.confidence == Confidence.low ? <String>[] : null),
+        'serving': FirestoreConverters.servingToMap(item.serving, item.category),
+      };
+
+  static FavoriteFood favoriteFromMap(String id, Map<String, dynamic> m) {
+    final category = parseWire(FoodCategory.values, m['category'], FoodCategory.mainDish);
+    return FavoriteFood(
+      id: id,
+      name: (m['name'] as String?) ?? '',
+      category: category,
+      serving: FirestoreConverters.servingFromMap(m['serving'], category),
+      levels: FirestoreConverters.levelsFromMap(m['levels']),
+      knownLevels: m['known_levels'] is List
+          ? LevelAttribute.values.where((a) => (m['known_levels'] as List).contains(a.itemKey)).toSet()
+          : null,
+      useCount: FirestoreConverters.toInt(m['use_count']),
+      lastUsedAt: FirestoreConverters.toDateTime(m['last_used_at']),
+    );
+  }
 }

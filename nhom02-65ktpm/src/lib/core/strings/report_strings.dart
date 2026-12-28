@@ -12,6 +12,9 @@ class ReportStrings {
   static const previousNotEnough = 'Tuần trước chưa đủ dữ liệu nên chưa so sánh.';
   static const loggedDays = 'Ngày có ghi nhận';
   static const sugaryDrinks = 'Đồ uống nhiều đường';
+  static String unratedDrinks(int n) =>
+      'Có $n đồ uống chưa rõ độ ngọt nên chưa tính vào đồ uống nhiều đường. '
+      'Mở bữa đó trong Nhật ký để chọn mức.';
   static const highFatItems = 'Món nhiều dầu mỡ';
   static const vegMeals = 'Bữa có rau';
   static const highCarbMeals = 'Bữa nhiều tinh bột';
@@ -35,7 +38,7 @@ class ReportStrings {
         FeedbackCode.sugaryDrinksUp =>
           'Tuần này có ${f.current} ly đồ ngọt, nhiều hơn tuần trước một chút. '
               'Thử gọi ít đường ở vài ly tới nhé.',
-        FeedbackCode.noSugaryDrinks => 'Cả tuần không có đồ uống nhiều đường – rất đáng khen!',
+        FeedbackCode.noSugaryDrinks => 'Tuần này chưa ghi nhận đồ uống có độ ngọt cao.',
         FeedbackCode.lowVeg =>
           'Mới có ${f.current}/${f.previous} bữa có rau. Thử thêm rau vào bữa tối nhé.',
         FeedbackCode.goodVeg =>

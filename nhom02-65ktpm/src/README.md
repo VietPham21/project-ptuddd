@@ -11,15 +11,25 @@ Trợ lý gợi ý và hình thành thói quen ăn uống lành mạnh bằng nh
 
 | Phân hệ | Mô tả |
 | --- | --- |
-| Đăng nhập & Hồ sơ | Email/Mật khẩu, Google; onboarding xác nhận ≥ 18 tuổi, chọn mục tiêu (Giảm cân / Cân bằng / Giảm đường), thói quen ban đầu, giờ nhắc |
+| Đăng nhập & Hồ sơ | Đăng nhập bằng email hoặc Google, xác nhận ≥ 18 tuổi, chọn mục tiêu, thói quen và giờ nhắc. Có thể thêm hoặc xóa chiều cao, cân nặng hiện tại, cân nặng mong muốn và mức vận động. |
+| Hôm nay | Tổng hợp nhật ký theo giờ Việt Nam, đề xuất món cho bữa tiếp theo, cho phép đổi món và mở quét thực đơn. |
 | Quét món ăn | Chụp/chọn ảnh → Gemini đánh giá **mức độ** (thấp/vừa/cao) cho đường, dầu mỡ, tinh bột, rau, đạm, năng lượng và chọn **mã gợi ý** từ thư viện → màn hình xác nhận |
 | Nhập tên món | Gõ tên món, AI đánh giá; lỗi AI thì tự chọn mức độ bằng chip |
-| Gọi món thông minh | Chụp thực đơn → 2–3 món phù hợp mục tiêu + cách gọi + lý do |
+| Gọi món thông minh | Chụp hoặc chọn ảnh thực đơn → tối đa 3 món theo mục tiêu và các bữa đã ghi → xem trước từng món. |
 | Nhật ký | Theo ngày, 4 bữa; thêm thủ công; "Ăn lại" 1 chạm; xóa mềm + Hoàn tác + Thùng rác; đồng bộ realtime, dùng được khi offline |
 | Báo cáo tuần | Thống kê theo tuần (giờ Việt Nam), biểu đồ so sánh tuần trước (fl_chart), nhận xét tích cực dựa trên quy tắc |
 | Thử thách & nhắc nhở | Thử thách tuần đề xuất từ dữ liệu tuần trước, tiến độ tự cập nhật, streak; thông báo nhắc ghi bữa |
 
 **Không làm:** tính calo, cân gram, tư vấn y tế, ăn kiêng cực đoan, lưu ảnh lên Cloud.
+
+### Cách hoạt động của gợi ý trong ngày
+
+- Sau khi quét hoặc nhập tên, **Đang chọn món** chỉ hiển thị gợi ý. Chuyển sang **Đã ăn / uống**, kiểm tra khẩu phần và cách gọi, rồi nhấn **Lưu vào nhật ký** để ghi bữa.
+- Ứng dụng đếm lượt món có độ ngọt cao, bữa nhiều dầu mỡ và bữa có rau hoặc đạm. Chỉ tính các mức đã biết trong ngày đến thời điểm đang xem, bỏ qua bữa đã xóa và chính bữa đang sửa. Một món có hai phần vẫn là một lượt ghi.
+- Mức 30% là yêu cầu với quán. Khi giảm đường, ứng dụng không dùng dự đoán độ ngọt cũ. Người dùng có thể đánh giá lại hoặc để trống. Chọn lại công thức gốc (**Giữ nguyên** hoặc 100%) thì đánh giá ban đầu được khôi phục. Thử thách gọi giảm đường chỉ tính các lượt đã xác nhận và lưu.
+- Đồ uống để trống độ ngọt được đếm riêng là **chưa rõ độ ngọt**, không tính là ít ngọt. Khi còn các ly này, báo cáo không khen giảm đồ ngọt. Thử thách giới hạn đồ uống nhiều đường giữ trạng thái **Chưa chốt** nếu các ly đó có thể làm vượt mục tiêu.
+- **Ăn lại** dùng đúng khẩu phần và cách gọi của lần gần nhất, hiện ngay trên tên món.
+- Gợi ý tại máy ưu tiên mục tiêu người dùng chọn. Với mục tiêu cân bằng, ứng dụng có thể xét thêm hướng thay đổi cân nặng và mức vận động. Chiều cao được lưu để theo dõi trong hồ sơ. Không dùng các số đo này để đặt giới hạn đường.
 
 ## 2. Công nghệ
 
@@ -39,7 +49,7 @@ Domain (Dart thuần: entities, enums, rules, repository interfaces)  ◄── 
 ```
 
 - **Domain** không import Flutter/Firebase → unit test bằng Dart thuần (`test/domain`).
-- Quy tắc nghiệp vụ nằm ở `lib/domain/rules/`: `weekly_stats`, `data_sufficiency`,
+- Quy tắc nghiệp vụ nằm ở `lib/domain/rules/`: `daily_nutrition`, `daily_coach`, `weekly_stats`, `data_sufficiency`,
   `feedback_rules`, `challenge_rules`, `tip_selector`, `meal_type_rules`, `vn_calendar`.
 - DI bằng `get_it` (`lib/core/di/injection_container.dart`).
 
@@ -57,8 +67,8 @@ firestore.rules, firestore.indexes.json, firebase.json
 
 ## 4. An toàn & quyền riêng tư
 
-- AI **chỉ trả giá trị trong enum** (JSON schema). Nội dung gợi ý lấy từ thư viện `tips`
-  đã kiểm duyệt; AI chỉ chọn mã và viết một câu mô tả ngắn.
+- Khi phân tích ảnh hoặc tên món, Gemini nhận nội dung cần phân tích, mục tiêu, danh sách gợi ý và thống kê tổng hợp trong ngày nếu có. Ứng dụng không gửi kèm số đo hoặc tên món trong lịch sử.
+- Ứng dụng lọc mã AI trả về theo thư viện `tips`. Gợi ý trong ngày trên màn hình xem trước và trang chủ được tính tại máy từ nhật ký đã tải, kể cả khi mất mạng.
 - Kết quả AI **luôn qua màn hình xác nhận**, sửa được mọi trường trước khi lưu.
 - Ảnh **không bao giờ** lưu lên Cloud: nén trong máy → gửi Gemini → bỏ; file tạm bị xóa.
 - Security Rules: mỗi người chỉ đọc/ghi `users/{uid}` của mình; `tips` chỉ đọc.

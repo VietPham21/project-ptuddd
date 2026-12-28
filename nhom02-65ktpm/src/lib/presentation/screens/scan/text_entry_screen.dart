@@ -50,6 +50,7 @@ class _TextEntryScreenState extends State<TextEntryScreen> {
           items: [value],
           inputMethod: InputMethod.manual,
           fromAi: true,
+          planning: true,
           replace: true,
         );
       case Err(:final failure):
@@ -63,6 +64,7 @@ class _TextEntryScreenState extends State<TextEntryScreen> {
   void _manual() => ReviewMealScreen.openManual(
         context,
         name: _nameCtrl.text.trim(),
+        planning: true,
         replace: true,
       );
 

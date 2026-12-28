@@ -9,6 +9,7 @@ import '../../../core/strings/app_strings.dart';
 import '../../../core/strings/diary_strings.dart';
 import '../../../domain/entities/favorite_food.dart';
 import '../../../domain/enums.dart';
+import '../../utils/serving_labels.dart';
 import '../../widgets/empty_state.dart';
 import '../review/review_meal_screen.dart';
 
@@ -38,7 +39,7 @@ class _RelogScreenState extends State<RelogScreen> {
     switch (_relog(favorite)) {
       case Ok(:final value):
         messenger.showSnackBar(SnackBar(
-          content: Text(RelogStrings.logged(favorite.name)),
+          content: Text(RelogStrings.logged(favorite.serving.describe(favorite.name))),
           action: SnackBarAction(
             label: AppStrings.undo,
             // Hoàn tác: bữa vừa tạo chưa từng hiển thị, xóa hẳn là hợp lý.
@@ -92,7 +93,7 @@ class _RelogScreenState extends State<RelogScreen> {
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
                     leading: CircleAvatar(child: Icon(RelogScreen.categoryIcon(favorite.category))),
-                    title: Text(favorite.name),
+                    title: Text(favorite.serving.describe(favorite.name)),
                     subtitle: Text(
                       '${AppStrings.category(favorite.category)} • '
                       '${RelogStrings.useCount(favorite.useCount)}',

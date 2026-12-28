@@ -12,13 +12,14 @@ import '../../../core/strings/diary_strings.dart';
 import '../../../core/strings/home_strings.dart';
 import '../../../domain/entities/favorite_food.dart';
 import '../../../domain/entities/meal.dart';
-import '../../../domain/enums.dart';
-import '../../../domain/rules/vn_calendar.dart';
+import '../../utils/serving_labels.dart';
+import '../../widgets/day_nutrition_builder.dart';
 import '../../widgets/disclaimer_note.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/meal_card.dart';
 import '../../widgets/shimmer_box.dart';
 import '../challenge/challenge_section.dart';
+import '../menu/menu_scan_screen.dart';
 import '../relog/relog_screen.dart';
 import '../review/review_meal_screen.dart';
 import '../scan/scan_options_sheet.dart';
@@ -70,7 +71,7 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// Tóm tắt hôm nay: số bữa, đồ uống nhiều đường, bữa có rau (định nghĩa như mục 7.1).
+/// Truy vấn và gợi ý dùng chung một ảnh chụp của nhật ký trong ngày.
 class _TodaySummary extends StatefulWidget {
   const _TodaySummary();
 
@@ -79,35 +80,71 @@ class _TodaySummary extends StatefulWidget {
 }
 
 class _TodaySummaryState extends State<_TodaySummary> {
-  late final Stream<List<Meal>> _stream =
-      sl<MealQueries>().watchDay(VnCalendar.vnDateOf(DateTime.now()));
+  int _idea = 0;
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<Meal>>(
-      stream: _stream,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) return const ShimmerBox(height: 96);
-        final meals = snapshot.data!;
-        final sugary = meals
-            .expand((m) => m.items)
-            .where((i) => i.category == FoodCategory.drink && i.levels.sugar == Level.high)
-            .length;
-        final veg = meals.where((m) => m.items.any((i) => i.levels.veg != Level.low)).length;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return DayNutritionBuilder(
+      builder: (context, coach) {
+        final day = coach.day;
+        final next = coach.nextMeal;
+        final dish = next.ideas[_idea % next.ideas.length];
         return Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            child: Row(
-              children: [
-                _SummaryItem(
-                    icon: Icons.restaurant, label: HomeStrings.mealsToday, value: meals.length),
-                _SummaryItem(
-                    icon: Icons.local_cafe_outlined,
-                    label: HomeStrings.sugaryDrinksToday,
-                    value: sugary),
-                _SummaryItem(icon: Icons.eco_outlined, label: HomeStrings.vegMealsToday, value: veg),
-              ],
-            ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                child: Row(children: [
+                  Expanded(child: Text(HomeStrings.today, style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold))),
+                  Text('${day.mealCount} bữa đã ghi', style: theme.textTheme.bodySmall),
+                ]),
+              ),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _SummaryItem(icon: Icons.local_cafe_outlined, label: 'Đồ uống ngọt', value: day.sugaryDrinks),
+                _SummaryItem(icon: Icons.cake_outlined, label: 'Món ngọt', value: day.sweetFoods),
+                _SummaryItem(icon: Icons.water_drop_outlined, label: 'Bữa nhiều dầu', value: day.highFatMeals),
+              ]),
+              const SizedBox(height: 10),
+              Text('${day.vegMeals} bữa có rau  •  ${day.proteinMeals} bữa có đạm',
+                  style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
+              if (day.unratedDrinks > 0)
+                Text(HomeStrings.unratedDrinks(day.unratedDrinks),
+                    style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
+              const SizedBox(height: 14),
+              Container(
+                color: scheme.primaryContainer.withValues(alpha: 0.38),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Icon(Icons.restaurant_menu, color: scheme.primary, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text('Gợi ý bữa tiếp theo', style: theme.textTheme.labelLarge)),
+                  ]),
+                  const SizedBox(height: 6),
+                  Text(dish, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(next.reason, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 4),
+                  Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    TextButton.icon(
+                      onPressed: () => setState(() => _idea = (_idea + 1) % next.ideas.length),
+                      icon: const Icon(Icons.shuffle_outlined, size: 18),
+                      label: const Text('Đổi món'),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: () => MenuScanScreen.open(context),
+                      icon: const Icon(Icons.document_scanner_outlined, size: 18),
+                      label: const Text('Quét thực đơn'),
+                    ),
+                  ]),
+                ]),
+              ),
+            ],
           ),
         );
       },
@@ -154,7 +191,7 @@ class _RelogShortcutState extends State<_RelogShortcut> {
     switch (sl<RelogMeal>()(favorite)) {
       case Ok(:final value):
         messenger.showSnackBar(SnackBar(
-          content: Text(RelogStrings.logged(favorite.name)),
+          content: Text(RelogStrings.logged(favorite.serving.describe(favorite.name))),
           action: SnackBarAction(
             label: AppStrings.undo,
             onPressed: () => sl<MealTrashActions>().deleteForever(value),
@@ -191,7 +228,7 @@ class _RelogShortcutState extends State<_RelogShortcut> {
                   final f = favorites[index];
                   return ActionChip(
                     avatar: Icon(RelogScreen.categoryIcon(f.category), size: 18),
-                    label: Text(f.name),
+                    label: Text(f.serving.describe(f.name)),
                     onPressed: () => _relog(f),
                   );
                 },
