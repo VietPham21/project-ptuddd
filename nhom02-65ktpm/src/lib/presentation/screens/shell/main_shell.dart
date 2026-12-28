@@ -32,45 +32,67 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _index, children: _tabs),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _onScanPressed,
-        tooltip: AppStrings.scanFab,
-        shape: const CircleBorder(),
-        child: const Icon(Icons.document_scanner_outlined),
+      floatingActionButton: SizedBox.square(
+        dimension: 62,
+        child: FloatingActionButton(
+          onPressed: _onScanPressed,
+          tooltip: AppStrings.scanFab,
+          shape: const CircleBorder(),
+          child: const Icon(Icons.photo_camera_rounded, size: 28),
+        ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
-        notchMargin: 8,
+        notchMargin: 7,
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             _NavItem(
               icon: Icons.home_outlined,
-              selectedIcon: Icons.home,
+              selectedIcon: Icons.home_rounded,
               label: AppStrings.tabHome,
               selected: _index == 0,
               onTap: () => setState(() => _index = 0),
             ),
             _NavItem(
               icon: Icons.menu_book_outlined,
-              selectedIcon: Icons.menu_book,
+              selectedIcon: Icons.menu_book_rounded,
               label: AppStrings.tabDiary,
               selected: _index == 1,
               onTap: () => setState(() => _index = 1),
             ),
-            const SizedBox(width: 56), // chừa chỗ cho nút Quét
+            // Nhãn của nút Ghi bữa. Trình đọc màn hình đã đọc tooltip của nút.
+            Expanded(
+              child: ExcludeSemantics(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _onScanPressed,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 29),
+                    child: Text(
+                      AppStrings.scanFab,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             _NavItem(
-              icon: Icons.bar_chart_outlined,
-              selectedIcon: Icons.bar_chart,
+              icon: Icons.bar_chart_rounded,
+              selectedIcon: Icons.bar_chart_rounded,
               label: AppStrings.tabReport,
               selected: _index == 2,
               onTap: () => setState(() => _index = 2),
             ),
             _NavItem(
-              icon: Icons.person_outline,
-              selectedIcon: Icons.person,
+              icon: Icons.person_outline_rounded,
+              selectedIcon: Icons.person_rounded,
               label: AppStrings.tabProfile,
               selected: _index == 3,
               onTap: () => setState(() => _index = 3),
@@ -120,11 +142,10 @@ class _NavItem extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: color,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                  ),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: color,
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      ),
                 ),
               ],
             ),

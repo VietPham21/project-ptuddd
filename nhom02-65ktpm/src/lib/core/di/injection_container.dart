@@ -86,9 +86,9 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<ConfirmAndSaveMeal>(() => ConfirmAndSaveMeal(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton<RelogMeal>(() => RelogMeal(sl(), sl()));
   sl.registerLazySingleton<MealTrashActions>(() => MealTrashActions(sl(), sl(), sl()));
-  sl.registerLazySingleton<AnalyzeMealPhoto>(() => AnalyzeMealPhoto(sl(), sl(), sl(), sl()));
-  sl.registerLazySingleton<AnalyzeFoodText>(() => AnalyzeFoodText(sl(), sl(), sl(), sl()));
-  sl.registerLazySingleton<AnalyzeMenuPhoto>(() => AnalyzeMenuPhoto(sl(), sl(), sl()));
+  sl.registerLazySingleton<AnalyzeMealPhoto>(() => AnalyzeMealPhoto(sl(), sl(), sl(), sl(), sl()));
+  sl.registerLazySingleton<AnalyzeFoodText>(() => AnalyzeFoodText(sl(), sl(), sl(), sl(), sl()));
+  sl.registerLazySingleton<AnalyzeMenuPhoto>(() => AnalyzeMenuPhoto(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton<BuildWeeklyReport>(() => BuildWeeklyReport(sl(), sl()));
   sl.registerLazySingleton<ChallengeService>(() => ChallengeService(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton<UpdateChallengeProgress>(

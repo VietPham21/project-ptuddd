@@ -29,6 +29,19 @@ service cloud.firestore {
 
     function validCategory(v) { return v in ['drink', 'main_dish', 'snack', 'dessert']; }
 
+    function validMeasure(v, upper) {
+      return v == null || (v is number && v > 0 && v <= upper);
+    }
+
+    function validNutrition(n) {
+      return n is map
+        && n.keys().hasOnly(['height_cm', 'weight_kg', 'target_weight_kg', 'activity'])
+        && validMeasure(n.get('height_cm', null), 300)
+        && validMeasure(n.get('weight_kg', null), 1000)
+        && validMeasure(n.get('target_weight_kg', null), 1000)
+        && n.get('activity', null) in [null, 'low', 'moderate', 'high'];
+    }
+
     // ---------- Thư viện gợi ý ----------
     match /tips/{tipCode} {
       allow read: if signedIn();
@@ -40,6 +53,7 @@ service cloud.firestore {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid)
         && data().goal in ['weight_loss', 'balanced', 'less_sugar']
+        && validNutrition(data().get('nutrition', {}))
         && data().age_confirmed is bool
         && data().display_name is string
         && data().display_name.size() <= 60

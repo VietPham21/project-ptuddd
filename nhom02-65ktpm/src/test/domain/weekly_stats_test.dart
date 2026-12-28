@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutritrack_ai/domain/entities/serving.dart';
 import 'package:nutritrack_ai/domain/enums.dart';
 import 'package:nutritrack_ai/domain/rules/weekly_stats.dart';
 
@@ -29,7 +30,7 @@ void main() {
 
     test('chỉ đếm bữa chưa xóa', () => expect(stats.totalMeals, 3));
     test('đồ uống nhiều đường = drink + sugar high', () => expect(stats.sugaryDrinks, 1));
-    test('đồ uống ít/vừa đường', () => expect(stats.lessSugarDrinks, 1));
+    test('độ ngọt vừa không phải là xác nhận gọi giảm đường', () => expect(stats.lessSugarDrinks, 0));
     test('món nhiều dầu mỡ = item fat high', () => expect(stats.highFatItems, 1));
     test('bữa nhiều dầu mỡ', () => expect(stats.friedMeals, 1));
     test('bữa có rau = có item veg medium/high', () => expect(stats.mealsWithVeg, 1));
@@ -37,6 +38,50 @@ void main() {
     test('bữa nhiều tinh bột = có item carb high', () => expect(stats.highCarbMeals, 2));
     test('số ngày có ghi nhận', () => expect(stats.loggedDays, 3));
     test('số bữa theo ngày (T2..CN)', () => expect(stats.mealsPerDay, [1, 1, 1, 0, 0, 0, 0]));
+  });
+
+  test('Chỉ tính yêu cầu giảm đường đã xác nhận, độc lập với độ ngọt', () {
+    final stats = WeeklyStats.compute([
+      meal(vn(2026, 11, 30), [
+        food(name: 'Nước lọc', category: FoodCategory.drink, veg: Level.medium),
+        sugaryDrink().copyWith(
+          serving: const Serving(sugar: SugarChoice.thirty),
+          knownLevels: {},
+        ),
+        sugaryDrink().copyWith(serving: const Serving(reducedSugar: true)),
+      ]),
+    ], week);
+    expect(stats.lessSugarDrinks, 2);
+    expect(stats.sugaryDrinks, 1);
+    expect(stats.unratedDrinks, 1);
+    expect(stats.mealsWithVeg, 0);
+  });
+
+  test('Đồ uống chưa rõ độ ngọt được đếm riêng, món ăn thì không', () {
+    final stats = WeeklyStats.compute([
+      meal(vn(2026, 11, 30), [
+        sugaryDrink().copyWith(confidence: Confidence.low),
+        sugaryDrink().copyWith(knownLevels: {}),
+        food().copyWith(knownLevels: {}),
+        food(category: FoodCategory.drink),
+      ]),
+    ], week);
+    expect(stats.unratedDrinks, 2);
+    expect(stats.sugaryDrinks, 0);
+  });
+
+  test('Mức chưa xác nhận không làm tăng số liệu thống kê', () {
+    final unknown = food(fat: Level.high, carb: Level.high, veg: Level.medium);
+    final stats = WeeklyStats.compute([
+      meal(vn(2026, 11, 30), [
+        unknown.copyWith(confidence: Confidence.low),
+        unknown.copyWith(knownLevels: {}),
+      ]),
+    ], week);
+    expect(stats.highFatItems, 0);
+    expect(stats.friedMeals, 0);
+    expect(stats.highCarbMeals, 0);
+    expect(stats.mealsWithVeg, 0);
   });
 
   group('WeeklyStats.compute – ranh giới tuần theo giờ Việt Nam', () {

@@ -4,6 +4,7 @@ import '../../../core/di/injection_container.dart';
 import '../../../core/result.dart';
 import '../../../core/strings/auth_strings.dart';
 import '../../../domain/repositories/auth_repository.dart';
+import '../../widgets/brand_badge.dart';
 
 /// Màn hình Đăng nhập / Đăng ký (Email + Google).
 class LoginScreen extends StatefulWidget {
@@ -95,8 +96,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.eco_rounded, size: 64, color: theme.colorScheme.primary),
-                    const SizedBox(height: 12),
+                    const Center(child: BrandBadge()),
+                    const SizedBox(height: 20),
                     Text(
                       AuthStrings.welcomeTitle,
                       textAlign: TextAlign.center,

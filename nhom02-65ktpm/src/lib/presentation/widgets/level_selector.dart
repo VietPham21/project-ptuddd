@@ -11,10 +11,12 @@ class LevelSelector extends StatelessWidget {
     required this.attribute,
     required this.value,
     required this.onChanged,
+    this.known = true,
   });
 
   final LevelAttribute attribute;
   final Level value;
+  final bool known;
   final ValueChanged<Level> onChanged;
 
   @override
@@ -46,7 +48,7 @@ class LevelSelector extends StatelessWidget {
   }
 
   Widget _buildChip(Level level, Brightness brightness) {
-    final selected = level == value;
+    final selected = known && level == value;
     final colors = LevelColors.colorsOf(LevelColors.toneOf(attribute, level), brightness);
     return ChoiceChip(
       label: Text(AppStrings.level(attribute, level)),

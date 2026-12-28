@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/nutrition_levels.dart';
+import '../../domain/entities/serving.dart';
 import '../../domain/enums.dart';
 
 /// Hàm chuyển đổi dùng chung giữa Firestore và entity của Domain.
@@ -45,6 +46,26 @@ class FirestoreConverters {
       protein: read(LevelAttribute.protein),
       energy: read(LevelAttribute.energy),
     );
+  }
+
+  static Map<String, dynamic> servingToMap(Serving serving, FoodCategory category) => {
+        'portion': serving.portion.value,
+        if (category == FoodCategory.drink) ...{
+          'size': serving.size.value,
+          'sugar': serving.sugar.value,
+          'reduced_sugar': serving.reducedSugar,
+        },
+      };
+
+  static Serving servingFromMap(Object? raw, FoodCategory category) {
+    final map = raw is Map ? raw : const {};
+    final serving = Serving(
+      portion: parseWire(Portion.values, map['portion'], Portion.one),
+      size: parseWire(DrinkSize.values, map['size'], DrinkSize.unknown),
+      sugar: parseWire(SugarChoice.values, map['sugar'], SugarChoice.unknown),
+      reducedSugar: map['reduced_sugar'] is bool ? map['reduced_sugar'] as bool : null,
+    );
+    return category == FoodCategory.drink ? serving : serving.withoutDrinkDetails;
   }
 
   /// Ghi Firestore theo kiểu "không chờ server".

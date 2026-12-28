@@ -5,6 +5,7 @@ import '../../core/result.dart';
 import '../../core/strings/scan_strings.dart';
 import '../../domain/entities/tip.dart';
 import '../../domain/enums.dart';
+import '../../domain/rules/daily_nutrition.dart';
 import 'gemini_client.dart';
 import 'parsers/meal_response_parser.dart';
 import 'prompt_builder.dart';
@@ -22,10 +23,12 @@ class AiAnalysisService {
   /// [allowedTips]: gợi ý được phép chọn (lọc theo mục tiêu) -> enum trong schema.
   Future<Result<ParsedMealResponse>> analyzeMealPhoto(
     Uint8List jpeg, {
+    DailyNutrition? day,
     required Goal goal,
     required List<Tip> allowedTips,
   }) {
     return _run(
+      day: day,
       goal: goal,
       allowedTips: allowedTips,
       parts: [
@@ -38,10 +41,12 @@ class AiAnalysisService {
   /// Người dùng gõ tên món -> gọi Gemini chỉ với văn bản, cùng schema (1 món).
   Future<Result<ParsedMealResponse>> analyzeFoodText(
     String dishName, {
+    DailyNutrition? day,
     required Goal goal,
     required List<Tip> allowedTips,
   }) {
     return _run(
+      day: day,
       goal: goal,
       allowedTips: allowedTips,
       parts: [TextPart(PromptBuilder.foodTextPrompt(dishName))],
@@ -49,12 +54,14 @@ class AiAnalysisService {
   }
 
   Future<Result<ParsedMealResponse>> _run({
+    required DailyNutrition? day,
     required Goal goal,
     required List<Tip> allowedTips,
     required List<Part> parts,
   }) async {
     final raw = await _client.generateJson(
-      systemInstruction: PromptBuilder.systemInstruction(goal: goal, allowedTips: allowedTips),
+      systemInstruction: PromptBuilder.systemInstruction(goal: goal, allowedTips: allowedTips) +
+          PromptBuilder.dailyContext(day),
       schema: AiSchemas.mealAnalysis(),
       parts: parts,
     );

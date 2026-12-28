@@ -3,8 +3,8 @@ class AuthStrings {
   AuthStrings._();
 
   // Đăng nhập / đăng ký
-  static const welcomeTitle = 'Chào mừng đến NutriTrack AI';
-  static const welcomeSubtitle = 'Trợ lý nhỏ giúp bạn ăn uống lành mạnh hơn mỗi ngày';
+  static const welcomeTitle = 'Chào mừng đến với\nNutriTrack AI';
+  static const welcomeSubtitle = 'Mỗi ngày ăn uống lành mạnh hơn một chút';
   static const signInTab = 'Đăng nhập';
   static const registerTab = 'Đăng ký';
   static const email = 'Email';

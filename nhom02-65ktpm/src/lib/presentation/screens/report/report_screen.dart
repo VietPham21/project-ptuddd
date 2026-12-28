@@ -103,6 +103,10 @@ class _ReportBody extends StatelessWidget {
             ),
           ],
         ),
+        if (current.unratedDrinks > 0) ...[
+          const SizedBox(height: 8),
+          Text(ReportStrings.unratedDrinks(current.unratedDrinks), style: theme.textTheme.bodySmall),
+        ],
         const SizedBox(height: 16),
         Card(
           child: Padding(

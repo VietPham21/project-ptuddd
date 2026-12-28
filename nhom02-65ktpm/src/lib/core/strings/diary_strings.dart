@@ -38,6 +38,9 @@ class ReviewStrings {
   static const saved = 'Đã lưu bữa ăn';
   static const discardTitle = 'Bỏ thay đổi?';
   static const discardMessage = 'Bữa ăn chưa được lưu. Bạn có muốn thoát không?';
+  static const discardPreviewTitle = 'Bỏ kết quả này?';
+  static const discardPreviewMessage =
+      'Món này chưa được ghi vào nhật ký. Thoát ra thì bạn phải quét hoặc nhập lại.';
   static const discard = 'Thoát';
   static const keepEditing = 'Ở lại';
   static const aiNote = 'Mô tả';

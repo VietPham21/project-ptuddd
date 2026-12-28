@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../application/session_service.dart';
 import '../../../core/di/injection_container.dart';
+import '../../widgets/brand_badge.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../shell/main_shell.dart';
 import 'login_screen.dart';
@@ -19,9 +20,7 @@ class AuthGate extends StatelessWidget {
       listenable: session,
       builder: (context, _) {
         return switch (session.status) {
-          SessionStatus.loading => const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            ),
+          SessionStatus.loading => const BrandLoading(),
           SessionStatus.signedOut => const LoginScreen(),
           SessionStatus.needsOnboarding => OnboardingScreen(key: ValueKey(session.uid)),
           // Key theo uid để đổi tài khoản thì toàn bộ state được tạo lại.

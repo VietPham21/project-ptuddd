@@ -128,6 +128,9 @@ class FirestoreMealRepository implements MealRepository {
         'name': item.name,
         'category': item.category.value,
         'levels': FirestoreConverters.levelsToMap(item.levels),
+        if (item.knownLevels != null)
+          'known_levels': [for (final a in item.knownLevels!) a.itemKey],
+        'serving': FirestoreConverters.servingToMap(item.serving, item.category),
         'short_note': item.shortNote,
         'confidence': item.confidence.value,
         // Lưu BẢN SAO nội dung gợi ý tại thời điểm ghi.
@@ -154,10 +157,16 @@ class FirestoreMealRepository implements MealRepository {
 
   static FoodItem _itemFromMap(Map m) {
     final rawTips = m['tips'] is List ? m['tips'] as List : const [];
+    final category = parseWire(FoodCategory.values, m['category'], FoodCategory.mainDish);
+    final known = m['known_levels'];
     return FoodItem(
       name: (m['name'] as String?) ?? '',
-      category: parseWire(FoodCategory.values, m['category'], FoodCategory.mainDish),
+      category: category,
+      serving: FirestoreConverters.servingFromMap(m['serving'], category),
       levels: FirestoreConverters.levelsFromMap(m['levels']),
+      knownLevels: known is List
+          ? {for (final a in LevelAttribute.values) if (known.contains(a.itemKey)) a}
+          : null,
       shortNote: (m['short_note'] as String?) ?? '',
       confidence: parseWire(Confidence.values, m['confidence'], Confidence.high),
       tips: rawTips

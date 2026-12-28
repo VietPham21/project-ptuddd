@@ -3,6 +3,7 @@ import '../domain/entities/favorite_food.dart';
 import '../domain/entities/meal.dart';
 import '../domain/repositories/favorite_repository.dart';
 import '../domain/repositories/meal_repository.dart';
+import '../domain/rules/daily_nutrition.dart';
 import '../domain/rules/vn_calendar.dart';
 import 'session_service.dart';
 
@@ -18,6 +19,27 @@ class MealQueries {
   Stream<List<Meal>> watchDay(DateTime vnDate) {
     final range = VnCalendar.dayRangeUtc(vnDate);
     return _meals.watchMealsBetween(_session.uid, range.start, range.end);
+  }
+
+  /// Chụp nhanh bối cảnh tại thời điểm quét. Nếu nhật ký chưa sẵn sàng,
+  /// AI vẫn có thể gợi ý theo mục tiêu. Timeout trên stream để .first
+  /// hủy đăng ký cả khi không nhận được bản ghi nào từ Firestore.
+  Future<DailyNutrition?> dailyContext({DateTime? now}) async {
+    final at = (now ?? DateTime.now()).toUtc();
+    final uid = _session.user?.uid;
+    if (uid == null) return null;
+    try {
+      final meals = await watchDay(VnCalendar.vnDateOf(at))
+          .timeout(const Duration(seconds: 2))
+          .first;
+      if (_session.user?.uid != uid) return null;
+      return DailyNutrition.fromMeals(meals, at: at);
+    } on Exception {
+      return null;
+    } on StateError {
+      // Có thể đăng xuất khi luồng chưa kịp trả dữ liệu.
+      return null;
+    }
   }
 
   /// Bữa ăn trong khoảng [startUtc, endUtc).

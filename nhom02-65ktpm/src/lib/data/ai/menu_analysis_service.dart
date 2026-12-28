@@ -5,6 +5,7 @@ import '../../core/result.dart';
 import '../../core/strings/scan_strings.dart';
 import '../../domain/entities/tip.dart';
 import '../../domain/enums.dart';
+import '../../domain/rules/daily_nutrition.dart';
 import 'gemini_client.dart';
 import 'parsers/menu_response_parser.dart';
 import 'prompt_builder.dart';
@@ -20,12 +21,13 @@ class MenuAnalysisService {
     Uint8List jpeg, {
     required Goal goal,
     required List<Tip> allowedTips,
+    DailyNutrition? day,
   }) async {
     final raw = await _client.generateJson(
       systemInstruction: PromptBuilder.systemInstruction(goal: goal, allowedTips: allowedTips),
       schema: AiSchemas.menuAnalysis(),
       parts: [
-        TextPart(PromptBuilder.menuPhotoPrompt()),
+        TextPart(PromptBuilder.menuPhotoPrompt(day: day)),
         InlineDataPart('image/jpeg', jpeg),
       ],
     );

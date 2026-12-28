@@ -10,6 +10,7 @@ import '../../../domain/enums.dart';
 import '../../../domain/rules/challenge_rules.dart';
 import '../../../domain/rules/vn_calendar.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/challenge_slots.dart';
 
 /// Thẻ thử thách tuần (+ lịch sử & streak nếu [showHistory]).
 /// Dùng ở Trang chủ (không lịch sử) và Báo cáo (có lịch sử).
@@ -80,6 +81,10 @@ class _ChallengeSectionState extends State<ChallengeSection> {
     return _ActiveCard(
       challenge: current,
       progress: state.liveProgress,
+      unratedDrinks: current.type == ChallengeType.maxSugaryDrinks
+          ? state.currentStats.unratedDrinks
+          : 0,
+      uncertain: ChallengeRules.isUncertain(current.type, current.target, state.currentStats),
       streak: state.streak,
       onEditTarget: () async {
         final target = await showTargetDialog(context, current.type, current.target);
@@ -174,7 +179,9 @@ class _ProposalCardState extends State<_ProposalCard> {
               children: [
                 Icon(Icons.emoji_events_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Text(ChallengeStrings.newChallenge, style: theme.textTheme.titleMedium),
+                Expanded(
+                  child: Text(ChallengeStrings.newChallenge, style: theme.textTheme.titleMedium),
+                ),
               ],
             ),
             const SizedBox(height: 4),
@@ -195,16 +202,20 @@ class _ProposalCardState extends State<_ProposalCard> {
               icon: const Icon(Icons.tune, size: 18),
               label: const Text(ChallengeStrings.editTarget),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(onPressed: widget.onSkip, child: const Text(ChallengeStrings.skip)),
-                const SizedBox(width: 4),
-                FilledButton(
-                  onPressed: () => widget.onAccept(_target),
-                  child: const Text(ChallengeStrings.accept),
-                ),
-              ],
+            // Tự xuống dòng khi màn hình hẹp hoặc người dùng đặt chữ to.
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 4,
+                children: [
+                  TextButton(onPressed: widget.onSkip, child: const Text(ChallengeStrings.skip)),
+                  FilledButton(
+                    onPressed: () => widget.onAccept(_target),
+                    child: const Text(ChallengeStrings.accept),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -217,12 +228,20 @@ class _ActiveCard extends StatelessWidget {
   const _ActiveCard({
     required this.challenge,
     required this.progress,
+    required this.unratedDrinks,
+    required this.uncertain,
     required this.streak,
     required this.onEditTarget,
   });
 
   final Challenge challenge;
   final int progress;
+
+  /// Số ly chưa rõ độ ngọt (chỉ với thử thách giới hạn đồ uống nhiều đường).
+  final int unratedDrinks;
+
+  /// Các ly chưa rõ độ ngọt có thể làm vượt mục tiêu.
+  final bool uncertain;
   final int streak;
   final VoidCallback onEditTarget;
 
@@ -239,61 +258,79 @@ class _ActiveCard extends StatelessWidget {
         ? LevelColors.colorsOf(LevelTone.caution, theme.brightness).foreground
         : theme.colorScheme.primary;
     final message = type.isMaxType
-        ? (onTrack ? ChallengeStrings.onTrackMax : ChallengeStrings.overMax)
+        ? (uncertain
+            ? ChallengeStrings.uncertainMax
+            : onTrack
+                ? ChallengeStrings.onTrackMax
+                : ChallengeStrings.overMax)
         : (onTrack ? ChallengeStrings.reachedMin : ChallengeStrings.keepGoingMin);
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.emoji_events_outlined, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(ChallengeStrings.weeklyChallenge, style: theme.textTheme.titleSmall),
-                ),
-                if (streak > 0)
-                  Chip(
-                    avatar: const Icon(Icons.local_fire_department, size: 18),
-                    label: Text(ChallengeStrings.streak(streak)),
-                    visualDensity: VisualDensity.compact,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              ChallengeStrings.title(type, target),
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: ratio,
-                minHeight: 10,
-                color: barColor,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
                 Expanded(
                   child: Text(
-                    '${ChallengeStrings.progress(type, progress, target)} • $message',
-                    style: theme.textTheme.bodySmall,
+                    ChallengeStrings.weeklyChallenge,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),
+                if (streak > 0) ...[
+                  Icon(Icons.local_fire_department_rounded,
+                      size: 18, color: theme.colorScheme.secondary),
+                  const SizedBox(width: 4),
+                  Text(ChallengeStrings.streak(streak), style: theme.textTheme.labelMedium),
+                ],
                 if (challenge.status == ChallengeStatus.active)
                   IconButton(
                     tooltip: ChallengeStrings.editTarget,
-                    icon: const Icon(Icons.tune, size: 20),
+                    icon: const Icon(Icons.tune_rounded, size: 20),
                     onPressed: onEditTarget,
-                  ),
+                  )
+                else
+                  const SizedBox(width: 8, height: 40),
               ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(ChallengeStrings.title(type, target), style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 14),
+                  // Con số nhỏ: đếm từng ly/bữa cho dễ hình dung. Số lớn: dùng thanh.
+                  if (target > 0 && target <= ChallengeSlots.maxSlots && progress <= ChallengeSlots.maxSlots)
+                    ChallengeSlots(type: type, target: target, progress: progress)
+                  else
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: ratio,
+                        minHeight: 10,
+                        color: barColor,
+                        backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  Text(
+                    [
+                      ChallengeStrings.progress(type, progress, target),
+                      if (unratedDrinks > 0) ChallengeStrings.unratedDrinks(unratedDrinks),
+                    ].join(', '),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Text(
+                    message,
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -352,6 +389,8 @@ class _HistoryRow extends StatelessWidget {
       ChallengeStatus.failed => LevelTone.neutral,
       _ => null,
     };
+    // Tuần đã qua mà vẫn `active`: chưa đủ thông tin để kết luận.
+    final pending = challenge.status == ChallengeStatus.active;
     final colors = tone == null ? null : LevelColors.colorsOf(tone, theme.brightness);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -367,6 +406,8 @@ class _HistoryRow extends StatelessWidget {
                   '${ChallengeStrings.progress(challenge.type, challenge.progress, challenge.target)}',
                   style: theme.textTheme.bodySmall,
                 ),
+                if (pending && challenge.type == ChallengeType.maxSugaryDrinks)
+                  Text(ChallengeStrings.pendingHint, style: theme.textTheme.bodySmall),
               ],
             ),
           ),
@@ -377,7 +418,7 @@ class _HistoryRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              ChallengeStrings.status(challenge.status),
+              pending ? ChallengeStrings.pending : ChallengeStrings.status(challenge.status),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,

@@ -44,19 +44,21 @@ class FeedbackRules {
     final result = <WeeklyFeedback>[];
 
     // 1. So sánh đồ uống nhiều đường với tuần trước (chỉ khi tuần trước đủ dữ liệu).
+    // Còn ly chưa rõ độ ngọt thì không khen giảm: ly đó có thể là đồ ngọt.
+    final allRated = current.unratedDrinks == 0;
     var compared = false;
     if (previous != null && previousSufficient) {
-      if (current.sugaryDrinks < previous.sugaryDrinks) {
+      if (allRated && current.sugaryDrinks < previous.sugaryDrinks) {
         result.add(WeeklyFeedback(FeedbackCode.sugaryDrinksDown,
             current: current.sugaryDrinks, previous: previous.sugaryDrinks));
         compared = true;
-      } else if (current.sugaryDrinks > previous.sugaryDrinks) {
+      } else if (current.sugaryDrinks > previous.sugaryDrinks + previous.unratedDrinks) {
         result.add(WeeklyFeedback(FeedbackCode.sugaryDrinksUp,
             current: current.sugaryDrinks, previous: previous.sugaryDrinks));
         compared = true;
       }
     }
-    if (!compared && current.sugaryDrinks == 0) {
+    if (!compared && allRated && current.sugaryDrinks == 0) {
       result.add(const WeeklyFeedback(FeedbackCode.noSugaryDrinks));
     }
 

@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
@@ -10,6 +12,14 @@ import 'presentation/screens/splash/startup_error_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Giấy phép của font Be Vietnam Pro (OFL yêu cầu kèm theo khi phân phối).
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      ['Be Vietnam Pro'],
+      await rootBundle.loadString('assets/fonts/OFL.txt'),
+    );
+  });
 
   // Định dạng ngày giờ tiếng Việt (thứ, tháng...) cho package intl.
   await initializeDateFormatting('vi_VN');

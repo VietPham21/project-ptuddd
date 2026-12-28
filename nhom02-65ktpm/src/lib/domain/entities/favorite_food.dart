@@ -1,5 +1,6 @@
 import '../enums.dart';
 import 'nutrition_levels.dart';
+import 'serving.dart';
 
 /// Món hay ăn `users/{uid}/favorites/{favId}`, phục vụ tính năng "Ăn lại".
 class FavoriteFood {
@@ -8,6 +9,8 @@ class FavoriteFood {
     required this.name,
     required this.category,
     required this.levels,
+    this.knownLevels,
+    this.serving = const Serving(),
     this.useCount = 0,
     this.lastUsedAt,
   });
@@ -16,6 +19,10 @@ class FavoriteFood {
   final String name;
   final FoodCategory category;
   final NutritionLevels levels;
+  final Set<LevelAttribute>? knownLevels;
+
+  /// Cách gọi ở lần ăn gần nhất, dùng lại khi "Ăn lại".
+  final Serving serving;
   final int useCount;
   final DateTime? lastUsedAt;
 

@@ -8,6 +8,7 @@ import '../../../core/strings/menu_strings.dart';
 import '../../../domain/entities/user_profile.dart';
 import '../../../domain/enums.dart';
 import '../../widgets/goal_option_tile.dart';
+import '../../widgets/nutrition_profile_tile.dart';
 import '../../widgets/reminder_times_editor.dart';
 import '../tips/goal_tips_screen.dart';
 
@@ -120,6 +121,17 @@ class _ProfileBody extends StatelessWidget {
             onTap: () => _pickGoal(context),
           ),
         ),
+        const SizedBox(height: 10),
+        NutritionProfileTile(
+          value: profile.nutrition,
+          onChanged: (value) {
+            final current = session.profile;
+            if (current != null && current.uid == profile.uid) {
+              _save(current.copyWith(nutrition: value));
+            }
+          },
+        ),
+        const SizedBox(height: 10),
         Card(
           child: ListTile(
             leading: Icon(Icons.lightbulb_outline, color: theme.colorScheme.secondary),

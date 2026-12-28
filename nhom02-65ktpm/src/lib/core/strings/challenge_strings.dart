@@ -19,20 +19,24 @@ class ChallengeStrings {
       weeks == 0 ? 'Hoàn thành thử thách để bắt đầu chuỗi nhé!' : 'Chuỗi hiện tại: $weeks tuần liên tiếp';
   static const onTrackMax = 'Đang trong giới hạn, giữ vững nhé!';
   static const overMax = 'Đã vượt mục tiêu một chút – tuần sau mình thử lại nhé.';
+  static const uncertainMax = 'Có thể đã vượt mục tiêu. Mở Nhật ký để chọn độ ngọt nhé.';
+  static const pendingHint = 'Còn đồ uống chưa rõ độ ngọt. Chọn mức trong Nhật ký để chốt kết quả.';
+  static const pending = 'Chưa chốt';
+  static String unratedDrinks(int n) => '$n ly chưa rõ độ ngọt';
   static const reachedMin = 'Đã đạt mục tiêu, tuyệt vời!';
   static const keepGoingMin = 'Cố lên, bạn đang tiến gần mục tiêu!';
   static const targetLabel = 'Mục tiêu';
 
   static String title(ChallengeType type, int target) => switch (type) {
         ChallengeType.maxSugaryDrinks => 'Tối đa $target ly đồ uống nhiều đường',
-        ChallengeType.lessSugarOrders => 'Gọi đồ uống ít đường ít nhất $target lần',
+        ChallengeType.lessSugarOrders => 'Yêu cầu giảm đường khi gọi đồ uống ít nhất $target lần',
         ChallengeType.vegMeals => 'Ít nhất $target bữa có rau',
         ChallengeType.maxFriedMeals => 'Tối đa $target bữa nhiều dầu mỡ',
       };
 
   static String progress(ChallengeType type, int progress, int target) => switch (type) {
         ChallengeType.maxSugaryDrinks => 'Đã có $progress/$target ly',
-        ChallengeType.lessSugarOrders => 'Đã gọi ít đường $progress/$target lần',
+        ChallengeType.lessSugarOrders => 'Đã yêu cầu giảm đường $progress/$target lần',
         ChallengeType.vegMeals => 'Đã có $progress/$target bữa có rau',
         ChallengeType.maxFriedMeals => 'Đã có $progress/$target bữa nhiều dầu mỡ',
       };

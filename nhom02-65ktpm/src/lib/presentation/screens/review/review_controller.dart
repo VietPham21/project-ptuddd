@@ -7,6 +7,7 @@ import '../../../core/strings/diary_strings.dart';
 import '../../../domain/entities/food_item.dart';
 import '../../../domain/entities/meal.dart';
 import '../../../domain/entities/nutrition_levels.dart';
+import '../../../domain/entities/serving.dart';
 import '../../../domain/enums.dart';
 import '../../../domain/rules/meal_type_rules.dart';
 
@@ -16,7 +17,10 @@ class EditableItem {
     required this.item,
     required this.fromAi,
     this.removable = false,
-  }) : key = UniqueKey();
+  })  : key = UniqueKey(),
+        _sugarByRecipe = {
+          if (item.knows(LevelAttribute.sugar)) item.serving.recipe: item.levels.sugar,
+        };
 
   final Key key;
   FoodItem item;
@@ -29,7 +33,30 @@ class EditableItem {
   /// Món do người dùng tự thêm: được phép bỏ hẳn khỏi danh sách.
   final bool removable;
 
+  /// Độ ngọt đã biết của từng công thức đường. Nhờ vậy bấm nhầm "Giảm đường"
+  /// rồi chọn lại "Giữ nguyên" không làm mất đánh giá ban đầu.
+  final Map<SugarChoice, Level> _sugarByRecipe;
+
   bool get needsReview => fromAi && item.confidence == Confidence.low;
+
+  /// Đổi cách gọi hoặc loại món. Chỉ dùng lại độ ngọt đã đánh giá cho đúng
+  /// công thức mới, không suy từ công thức khác. Trả về true nếu độ ngọt đổi.
+  bool _changeRecipe(FoodItem next) {
+    final recipe = next.serving.recipe;
+    if (recipe == item.serving.recipe) {
+      item = next;
+      return false;
+    }
+    final sugar = _sugarByRecipe[recipe];
+    item = next.copyWith(
+      levels: sugar == null ? null : next.levels.withLevel(LevelAttribute.sugar, sugar),
+      knownLevels: {
+        for (final a in LevelAttribute.values)
+          if (a == LevelAttribute.sugar ? sugar != null : next.knows(a)) a,
+      },
+    );
+    return true;
+  }
 }
 
 /// Trạng thái màn hình Xác nhận bữa ăn (ChangeNotifier).
@@ -99,21 +126,38 @@ class ReviewController extends ChangeNotifier {
   }
 
   void setCategory(EditableItem entry, FoodCategory category) {
-    entry.item = entry.item.copyWith(category: category);
+    entry._changeRecipe(entry.item.copyWith(category: category));
     _refreshTips(entry);
     _changed(edited: entry);
   }
 
   void setLevel(EditableItem entry, LevelAttribute attribute, Level level) {
-    entry.item = entry.item.copyWith(levels: entry.item.levels.withLevel(attribute, level));
+    final item = entry.item;
+    entry.item = item.copyWith(
+      levels: item.levels.withLevel(attribute, level),
+      knownLevels: item.knownLevels != null || item.confidence == Confidence.low
+          ? {...?item.knownLevels, attribute}
+          : null,
+    );
+    if (attribute == LevelAttribute.sugar) entry._sugarByRecipe[item.serving.recipe] = level;
     _refreshTips(entry);
+    _changed(edited: entry);
+  }
+
+  void setServing(EditableItem entry, Serving serving) {
+    if (entry._changeRecipe(entry.item.copyWith(serving: serving))) _refreshTips(entry);
     _changed(edited: entry);
   }
 
   /// Thêm một món trống để người dùng tự chọn mức độ bằng chip.
   void addBlankItem() {
     final entry = EditableItem(
-      item: const FoodItem(name: '', category: FoodCategory.mainDish, levels: NutritionLevels()),
+      item: const FoodItem(
+        name: '',
+        category: FoodCategory.mainDish,
+        levels: NutritionLevels(),
+        knownLevels: {},
+      ),
       fromAi: false,
       removable: true,
     );

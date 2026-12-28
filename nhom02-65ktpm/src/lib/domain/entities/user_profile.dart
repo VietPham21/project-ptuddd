@@ -8,6 +8,7 @@ class UserProfile {
     required this.goal,
     this.birthYear,
     this.ageConfirmed = false,
+    this.nutrition = const NutritionProfile(),
     this.baseline = const BaselineHabits(),
     this.reminders = const ReminderSettings(),
     this.themeMode = AppThemeMode.system,
@@ -22,6 +23,7 @@ class UserProfile {
   /// Người dùng đã xác nhận đủ 18 tuổi. Chưa xác nhận thì không vào app.
   final bool ageConfirmed;
   final Goal goal;
+  final NutritionProfile nutrition;
   final BaselineHabits baseline;
   final ReminderSettings reminders;
   final AppThemeMode themeMode;
@@ -36,6 +38,7 @@ class UserProfile {
     int? birthYear,
     bool? ageConfirmed,
     Goal? goal,
+    NutritionProfile? nutrition,
     BaselineHabits? baseline,
     ReminderSettings? reminders,
     AppThemeMode? themeMode,
@@ -46,6 +49,7 @@ class UserProfile {
       birthYear: birthYear ?? this.birthYear,
       ageConfirmed: ageConfirmed ?? this.ageConfirmed,
       goal: goal ?? this.goal,
+      nutrition: nutrition ?? this.nutrition,
       baseline: baseline ?? this.baseline,
       reminders: reminders ?? this.reminders,
       themeMode: themeMode ?? this.themeMode,
@@ -53,6 +57,22 @@ class UserProfile {
       updatedAt: updatedAt,
     );
   }
+}
+
+enum ActivityLevel { low, moderate, high }
+
+/// Thông tin tự khai, có thể bổ sung hoặc xóa từng mục bất kỳ lúc nào.
+class NutritionProfile {
+  const NutritionProfile({this.heightCm, this.weightKg, this.targetWeightKg, this.activity});
+
+  // Giới hạn nhập liệu để phát hiện sai đơn vị.
+  static const maxHeightCm = 300;
+  static const maxWeightKg = 1000;
+
+  final double? heightCm;
+  final double? weightKg;
+  final double? targetWeightKg;
+  final ActivityLevel? activity;
 }
 
 /// Thói quen ban đầu người dùng tự khai báo khi onboarding.
